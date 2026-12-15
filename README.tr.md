@@ -53,7 +53,11 @@ streamlit run app/streamlit_app.py
 
 ## 👥 Ekip
 
-Furkan Taşdemir (proje lideri) ve ekip üyeleri: _belirlenecek_.
+| İsim | Rol |
+|---|---|
+| Furkan Taşdemir | Proje lideri |
+| Aysima Adatepe | _Modül belirlenecek_ |
+| Beyzanur Köroğlu | _Modül belirlenecek_ |
 
 ## 📄 Lisans
 

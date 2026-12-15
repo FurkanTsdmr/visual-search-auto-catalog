@@ -131,10 +131,8 @@ Initial goals, to be updated after the baseline in week 1:
 | Name | Role |
 |---|---|
 | Furkan Taşdemir | Project lead |
-| _TBD_ | Auto-tagging |
-| _TBD_ | Search by photo |
-| _TBD_ | Search by text |
-| _TBD_ | LLM generation / Demo |
+| Aysima Adatepe | _Module TBD_ |
+| Beyzanur Köroğlu | _Module TBD_ |
 
 ## 📄 License
 
