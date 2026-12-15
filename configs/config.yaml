@@ -1,6 +1,6 @@
 data:
   # Use "paramaggarwal/fashion-product-images-dataset" for full-resolution images (~25 GB)
-  dataset: paramaggarwal/fashion-product-images-small
+  dataset: paramaggarwal/fashion-product-images-dataset
   raw_dir: data/raw
   processed_dir: data/processed
   top_n_article_types: 40      # keep the N most frequent product types
