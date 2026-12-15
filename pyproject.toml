@@ -1,0 +1,21 @@
+[project]
+name = "visual-search-auto-catalog"
+version = "0.1.0"
+description = "Image-based product tagging, visual/text search and LLM listing generation for e-commerce"
+authors = [{ name = "Furkan Taşdemir" }]
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

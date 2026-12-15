@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & artifacts (too large for git)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*
+!models/.gitkeep
+*.faiss
+*.pt
+*.pth
+*.npy
+*.parquet
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/
+mlruns/
+wandb/

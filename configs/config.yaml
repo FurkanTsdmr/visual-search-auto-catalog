@@ -1,0 +1,34 @@
+data:
+  # Use "paramaggarwal/fashion-product-images-dataset" for full-resolution images (~25 GB)
+  dataset: paramaggarwal/fashion-product-images-small
+  raw_dir: data/raw
+  processed_dir: data/processed
+  top_n_article_types: 40      # keep the N most frequent product types
+  min_samples_per_class: 50    # drop types with fewer samples
+  val_size: 0.15
+  test_size: 0.15
+  seed: 42
+
+clip:
+  model_name: ViT-B-32
+  pretrained: laion2b_s34b_b79k
+  batch_size: 64
+
+classifier:
+  backbone: efficientnet_b0
+  target: articleType
+  image_size: 224
+  epochs: 5
+  batch_size: 64
+  lr: 0.0003
+  num_workers: 2
+  checkpoint_path: models/classifier.pt
+
+search:
+  index_path: models/clip.faiss
+  meta_path: models/index_meta.csv
+  top_k: 10
+
+llm:
+  language: tr
+  max_tokens: 400
