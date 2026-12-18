@@ -16,7 +16,6 @@ E-ticarette satıcılar her ürün için kategori, renk, stil, sezon, başlık v
 
 Bu proje tek bir ürün fotoğrafından eksiksiz bir katalog kaydı oluşturur, ayrıca **fotoğrafla arama** ve **cümleyle arama** sunar. Görüntü işleme, vektör arama ve LLM'i uçtan uca tek bir Streamlit uygulamasında birleştirir.
 
-> Data Science Bootcamp bitirme projesi (2 hafta, 5 modüllü ekip projesi).
 
 ## ✨ Modüller
 
@@ -46,18 +45,12 @@ python scripts/train_classifier.py
 streamlit run app/streamlit_app.py
 ```
 
-## 🗓️ Yol Haritası
-
-- [ ] **1. hafta:** EDA, etiket temizliği, sınıf seçimi, CLIP baseline, ilk FAISS prototipi, LLM prompt denemeleri
-- [ ] **2. hafta:** sınıflandırıcı fine-tune ve hata analizi, görsel + metin arama, iki ekranlı Streamlit demosu, final sunumu (25 Aralık 2026)
 
 ## 👥 Ekip
 
 | İsim | Rol |
 |---|---|
 | Furkan Taşdemir | Proje lideri |
-| Aysima Adatepe | _Modül belirlenecek_ |
-| Beyzanur Köroğlu | _Modül belirlenecek_ |
 
 ## 📄 Lisans
 

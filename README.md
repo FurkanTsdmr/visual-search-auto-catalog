@@ -22,7 +22,6 @@ E-commerce sellers fill in dozens of catalogue fields by hand for every product:
 
 This project turns a single product image into a complete catalogue entry and powers **search by photo** and **search by sentence**. It combines computer vision, vector search and an LLM in one end-to-end Streamlit app.
 
-> Data Science Bootcamp capstone project (2-week, 5-module team project).
 
 ## ✨ Features
 
@@ -112,10 +111,6 @@ Initial goals, to be updated after the baseline in week 1:
 | LLM description quality (1–5) | ≥ 4.0 |
 | Photo → ready product page | < 5 s |
 
-## 🗓️ Roadmap
-
-- [ ] **Week 1:** EDA, label cleaning, class selection, CLIP baseline, first FAISS prototype, LLM prompt experiments
-- [ ] **Week 2:** classifier fine-tuning & error analysis, text + image search fusion, Streamlit two-screen demo, final presentation (25 Dec 2026)
 
 ## ⚠️ Known Challenges
 
@@ -131,8 +126,6 @@ Initial goals, to be updated after the baseline in week 1:
 | Name | Role |
 |---|---|
 | Furkan Taşdemir | Project lead |
-| Aysima Adatepe | _Module TBD_ |
-| Beyzanur Köroğlu | _Module TBD_ |
 
 ## 📄 License
 
