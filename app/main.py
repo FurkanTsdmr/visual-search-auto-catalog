@@ -46,6 +46,8 @@ from src.search.text_search import create_text_embedding
 
 MODEL_NAME = "openai/clip-vit-base-patch32"
 
+CATEGORY_NEIGHBOR_COUNT = 20
+
 
 def get_device():
 
@@ -146,7 +148,77 @@ def load_product_metadata():
 
 
 # ==================================================
-# 8. UYGULAMA BAŞLIĞI
+# 8. OTOMATİK KATEGORİ TAHMİNİ
+# ==================================================
+
+def predict_category_from_neighbors(
+    similarities,
+    product_embeddings,
+    aligned_metadata,
+    neighbor_count=20
+):
+    """
+    Predicts a product category using the categories
+    of the most visually similar catalog products.
+    """
+
+    actual_count = min(
+        neighbor_count,
+        len(product_embeddings)
+    )
+
+    if actual_count == 0:
+        return None, None, None
+
+    # Find the most similar catalog products.
+
+    nearest_indices = np.argsort(
+        similarities
+    )[-actual_count:][::-1]
+
+    # Retrieve their metadata.
+
+    nearest_products = aligned_metadata.iloc[
+        nearest_indices
+    ]
+
+    # Count category occurrences.
+
+    category_counts = (
+        nearest_products["articleType"]
+        .dropna()
+        .value_counts()
+    )
+
+    if category_counts.empty:
+        return None, None, None
+
+    # Select the most frequent category.
+
+    predicted_category = category_counts.index[0]
+
+    category_distribution = pd.DataFrame({
+        "Ürün sayısı": category_counts,
+        "Oran (%)": (
+            category_counts
+            / actual_count
+            * 100
+        ).round(1)
+    })
+
+    category_support = int(
+        category_counts.iloc[0]
+    )
+
+    return (
+        predicted_category,
+        category_support,
+        category_distribution
+    )
+
+
+# ==================================================
+# 9. UYGULAMA BAŞLIĞI
 # ==================================================
 
 st.title("Visual Search & Auto-Catalog")
@@ -159,7 +231,7 @@ st.divider()
 
 
 # ==================================================
-# 9. ARAMA YÖNTEMİ SEÇİMİ
+# 10. ARAMA YÖNTEMİ SEÇİMİ
 # ==================================================
 
 search_mode = st.radio(
@@ -173,7 +245,7 @@ search_mode = st.radio(
 
 
 # ==================================================
-# 10. ARAMA GİRDİSİ
+# 11. ARAMA GİRDİSİ
 # ==================================================
 
 query_vector = None
@@ -219,20 +291,30 @@ if search_mode == "Görselle ara":
 
             query_ready = True
 
-            st.success("Görsel embedding başarıyla oluşturuldu!")
+            st.success(
+                "Görsel embedding başarıyla oluşturuldu!"
+            )
 
-            st.write("Embedding boyutu:", image_embedding.shape)
+            st.write(
+                "Embedding boyutu:",
+                image_embedding.shape
+            )
 
             st.write(
                 "Embedding normu:",
                 np.linalg.norm(image_embedding)
             )
 
-            st.write("Çalışma cihazı:", device)
+            st.write(
+                "Çalışma cihazı:",
+                device
+            )
 
         except Exception as error:
 
-            st.error(f"Görsel işlenirken hata oluştu: {error}")
+            st.error(
+                f"Görsel işlenirken hata oluştu: {error}"
+            )
 
 
 elif search_mode == "Metinle ara":
@@ -245,7 +327,8 @@ elif search_mode == "Metinle ara":
     )
 
     st.caption(
-        "Örnekler: black leather handbag, white cotton t-shirt, grey sports backpack"
+        "Örnekler: black leather handbag, "
+        "white cotton t-shirt, grey sports backpack"
     )
 
     if text_query.strip():
@@ -269,24 +352,34 @@ elif search_mode == "Metinle ara":
 
             query_ready = True
 
-            st.success("Metin embedding başarıyla oluşturuldu!")
+            st.success(
+                "Metin embedding başarıyla oluşturuldu!"
+            )
 
-            st.write("Embedding boyutu:", text_embedding.shape)
+            st.write(
+                "Embedding boyutu:",
+                text_embedding.shape
+            )
 
             st.write(
                 "Embedding normu:",
                 np.linalg.norm(text_embedding)
             )
 
-            st.write("Çalışma cihazı:", device)
+            st.write(
+                "Çalışma cihazı:",
+                device
+            )
 
         except Exception as error:
 
-            st.error(f"Metin işlenirken hata oluştu: {error}")
+            st.error(
+                f"Metin işlenirken hata oluştu: {error}"
+            )
 
 
 # ==================================================
-# 11. ORTAK ARAMA VE ÜRÜN KATALOĞU
+# 12. ORTAK ARAMA VE ÜRÜN KATALOĞU
 # ==================================================
 
 if query_ready:
@@ -301,25 +394,44 @@ if query_ready:
 
         metadata = load_product_metadata()
 
-    st.success("Ürün veritabanı ve katalog bilgileri yüklendi!")
+    st.success(
+        "Ürün veritabanı ve katalog bilgileri yüklendi!"
+    )
 
-    st.write("Ürün embedding sayısı:", len(product_embeddings))
+    st.write(
+        "Ürün embedding sayısı:",
+        len(product_embeddings)
+    )
 
-    st.write("Ürün ID sayısı:", len(product_ids))
+    st.write(
+        "Ürün ID sayısı:",
+        len(product_ids)
+    )
 
-    st.write("Embedding boyutu:", product_embeddings.shape)
+    st.write(
+        "Embedding boyutu:",
+        product_embeddings.shape
+    )
 
-    # Metadata ve embedding ID eşleşmesini kontrol ediyoruz.
+    # Align metadata with embedding IDs.
 
     metadata_by_id = metadata.set_index("id")
 
-    aligned_metadata = metadata_by_id.reindex(product_ids)
+    aligned_metadata = metadata_by_id.reindex(
+        product_ids
+    )
 
     missing_ids = aligned_metadata["articleType"].isna().sum()
 
-    st.write("Metadata satır sayısı:", len(metadata))
+    st.write(
+        "Metadata satır sayısı:",
+        len(metadata)
+    )
 
-    st.write("Eksik ürün eşleşmesi:", int(missing_ids))
+    st.write(
+        "Eksik ürün eşleşmesi:",
+        int(missing_ids)
+    )
 
     st.write(
         "Embedding ve metadata ID eşleşmesi:",
@@ -328,17 +440,23 @@ if query_ready:
 
 
     # ==================================================
-    # 12. KATEGORİ VE RENK FİLTRELERİ
+    # 13. KATEGORİ VE RENK FİLTRELERİ
     # ==================================================
 
     st.subheader("Ürün Filtreleri")
 
     category_options = sorted(
-        metadata["articleType"].dropna().unique().tolist()
+        metadata["articleType"]
+        .dropna()
+        .unique()
+        .tolist()
     )
 
     color_options = sorted(
-        metadata["baseColour"].dropna().unique().tolist()
+        metadata["baseColour"]
+        .dropna()
+        .unique()
+        .tolist()
     )
 
     filter_col1, filter_col2 = st.columns(2)
@@ -359,7 +477,7 @@ if query_ready:
 
 
     # ==================================================
-    # 13. SONUÇ SAYISI
+    # 14. SONUÇ SAYISI
     # ==================================================
 
     top_k = st.selectbox(
@@ -370,26 +488,23 @@ if query_ready:
 
 
     # ==================================================
-    # 14. BENZERLİK HESAPLAMA
+    # 15. BENZERLİK HESAPLAMA
     # ==================================================
 
     st.subheader("Benzer Ürünler")
 
     with st.spinner("Benzer ürünler aranıyor..."):
 
-        # Sorgu embedding'i ile bütün katalog arasındaki
-        # cosine similarity değerlerini hesaplıyoruz.
+        # Calculate similarity against the full catalog.
 
         similarities = product_embeddings @ query_vector
 
-        # Başlangıçta bütün ürünleri aramaya dahil ediyoruz.
+        # Apply user-selected filters to search results.
 
         filter_mask = np.ones(
             len(product_ids),
             dtype=bool
         )
-
-        # Kategori filtresi.
 
         if selected_category != "Tümü":
 
@@ -398,8 +513,6 @@ if query_ready:
                 .to_numpy() == selected_category
             )
 
-        # Renk filtresi.
-
         if selected_color != "Tümü":
 
             filter_mask &= (
@@ -407,11 +520,9 @@ if query_ready:
                 .to_numpy() == selected_color
             )
 
-        # Filtrelere uyan ürünlerin indeksleri.
-
-        candidate_indices = np.flatnonzero(filter_mask)
-
-        # Sonuç sayısını aday ürün sayısına göre belirliyoruz.
+        candidate_indices = np.flatnonzero(
+            filter_mask
+        )
 
         result_count = min(
             top_k,
@@ -420,17 +531,25 @@ if query_ready:
 
         if result_count > 0:
 
-            candidate_scores = similarities[candidate_indices]
+            candidate_scores = similarities[
+                candidate_indices
+            ]
 
             local_top_indices = np.argsort(
                 candidate_scores
             )[-result_count:][::-1]
 
-            top_indices = candidate_indices[local_top_indices]
+            top_indices = candidate_indices[
+                local_top_indices
+            ]
 
-            top_product_ids = product_ids[top_indices]
+            top_product_ids = product_ids[
+                top_indices
+            ]
 
-            top_scores = similarities[top_indices]
+            top_scores = similarities[
+                top_indices
+            ]
 
         else:
 
@@ -440,7 +559,78 @@ if query_ready:
 
 
     # ==================================================
-    # 15. ARAMA SONUÇ BİLGİSİ
+    # 16. GÖRSEL ARAMADAN OTOMATİK KATEGORİ TAHMİNİ
+    # ==================================================
+
+    if search_mode == "Görselle ara":
+
+        st.divider()
+
+        st.subheader(
+            "🤖 Otomatik Ürün Kategorisi"
+        )
+
+        with st.spinner(
+            "Benzer ürünler üzerinden kategori belirleniyor..."
+        ):
+
+            predicted_category, category_support, category_distribution = (
+                predict_category_from_neighbors(
+                    similarities=similarities,
+                    product_embeddings=product_embeddings,
+                    aligned_metadata=aligned_metadata,
+                    neighbor_count=CATEGORY_NEIGHBOR_COUNT
+                )
+            )
+
+        if predicted_category is not None:
+
+            st.success(
+                f"Tahmin edilen kategori: {predicted_category}"
+            )
+
+            st.write(
+                f"Kategori desteği: "
+                f"{category_support}/{CATEGORY_NEIGHBOR_COUNT}"
+            )
+
+            support_percentage = (
+                category_support / CATEGORY_NEIGHBOR_COUNT
+            )
+
+            st.progress(
+                float(support_percentage),
+                text=(
+                    f"En sık kategori oranı: "
+                    f"%{support_percentage * 100:.1f}"
+                )
+            )
+
+            st.caption(
+                "Kategori, yüklenen görsele en çok benzeyen "
+                f"{CATEGORY_NEIGHBOR_COUNT} katalog ürününün "
+                "etiketleri kullanılarak belirlenmiştir. "
+                "Bu oran modelin olasılık veya güven skoru değildir."
+            )
+
+            st.write(
+                "Benzer ürünlerin kategori dağılımı:"
+            )
+
+            st.dataframe(
+                category_distribution,
+                use_container_width=True
+            )
+
+        else:
+
+            st.warning(
+                "Benzer ürünlerden kategori tahmini oluşturulamadı."
+            )
+
+
+    # ==================================================
+    # 17. ARAMA SONUÇ BİLGİSİ
     # ==================================================
 
     st.write(
@@ -457,12 +647,13 @@ if query_ready:
     else:
 
         st.warning(
-            "Seçtiğiniz kategori ve renk kombinasyonunda ürün bulunamadı."
+            "Seçtiğiniz kategori ve renk kombinasyonunda "
+            "ürün bulunamadı."
         )
 
 
     # ==================================================
-    # 16. ÜRÜN KARTLARI
+    # 18. ÜRÜN KARTLARI
     # ==================================================
 
     if result_count > 0:
@@ -478,7 +669,8 @@ if query_ready:
             result_description = f"'{text_query}' aramasına"
 
         st.caption(
-            f"{result_description} en çok benzeyen {result_count} ürün."
+            f"{result_description} en çok benzeyen "
+            f"{result_count} ürün."
         )
 
         columns_per_row = 5
@@ -497,7 +689,9 @@ if query_ready:
                 start:start + columns_per_row
             ]
 
-            columns = st.columns(columns_per_row)
+            columns = st.columns(
+                columns_per_row
+            )
 
             for rank, (product_id, score) in enumerate(
                 zip(row_product_ids, row_scores)
@@ -510,53 +704,74 @@ if query_ready:
                     "images_256" / f"{product_id}.jpg"
                 )
 
-                product_info = metadata_by_id.loc[product_id]
+                product_info = metadata_by_id.loc[
+                    product_id
+                ]
 
                 with columns[rank]:
 
                     if image_path.exists():
 
-                        product_image = Image.open(image_path)
+                        product_image = Image.open(
+                            image_path
+                        )
 
                         st.image(
                             product_image,
                             use_container_width=True
                         )
 
-                        product_name = product_info["productDisplayName"]
+                        product_name = product_info[
+                            "productDisplayName"
+                        ]
 
                         if pd.isna(product_name):
 
-                            product_name = "Ürün adı mevcut değil"
+                            product_name = (
+                                "Ürün adı mevcut değil"
+                            )
 
-                        st.markdown(f"**{product_name}**")
+                        st.markdown(
+                            f"**{product_name}**"
+                        )
 
-                        st.caption(f"Ürün ID: {product_id}")
-
-                        st.write(
-                            f"Kategori: {product_info['articleType']}"
+                        st.caption(
+                            f"Ürün ID: {product_id}"
                         )
 
                         st.write(
-                            f"Alt kategori: {product_info['subCategory']}"
+                            f"Kategori: "
+                            f"{product_info['articleType']}"
                         )
 
                         st.write(
-                            f"Renk: {product_info['baseColour']}"
+                            f"Alt kategori: "
+                            f"{product_info['subCategory']}"
                         )
 
-                        similarity_percentage = float(score) * 100
+                        st.write(
+                            f"Renk: "
+                            f"{product_info['baseColour']}"
+                        )
+
+                        similarity_percentage = (
+                            float(score) * 100
+                        )
 
                         st.progress(
                             max(
                                 0.0,
                                 min(1.0, float(score))
                             ),
-                            text=f"Benzerlik: %{similarity_percentage:.1f}"
+                            text=(
+                                f"Benzerlik: "
+                                f"%{similarity_percentage:.1f}"
+                            )
                         )
 
                     else:
 
                         st.warning(
-                            f"{product_id} ID'li ürün görseli bulunamadı."
+                            f"{product_id} ID'li ürün "
+                            "görseli bulunamadı."
                         )
