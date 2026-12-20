@@ -1,5 +1,6 @@
 
 import numpy as np
+import pandas as pd
 
 
 def search_similar_products(
@@ -30,7 +31,7 @@ def search_similar_products(
     similarities = saved_embeddings @ query_embedding
 
     # Exclude query product itself
-    similarities[query_index] = -1
+    similarities[query_index] = -np.inf
 
     # Determine result count
     result_count = min(top_k, len(saved_ids) - 1)
@@ -54,3 +55,157 @@ def search_similar_products(
         })
 
     return results
+
+
+
+
+
+import numpy as np
+
+
+
+def search_similar_products_with_color(
+    query_id,
+    query_embedding,
+    gallery_embeddings,
+    gallery_ids,
+    metadata,
+    top_k=5,
+    clip_weight=0.8,
+    color_weight=0.2
+):
+    if top_k < 1:
+        raise ValueError("top_k must be at least 1.")
+
+    if not np.isclose(clip_weight + color_weight, 1.0):
+        raise ValueError("Weights must sum to 1.")
+
+    metadata_by_id = metadata.set_index("id")
+
+    query_color = metadata_by_id.loc[query_id, "baseColour"]
+
+    similarities = gallery_embeddings @ query_embedding
+
+    candidate_colors = metadata_by_id.loc[
+        gallery_ids, "baseColour"
+    ].to_numpy()
+
+    if pd.isna(query_color):
+        color_match = np.zeros(len(gallery_ids), dtype=np.float32)
+    else:
+        color_match = (
+            candidate_colors == query_color
+        ).astype(np.float32)
+
+    final_scores = (
+        clip_weight * similarities
+        + color_weight * color_match
+    )
+
+    result_count = min(top_k, len(gallery_ids))
+
+    top_indices = np.argsort(
+        final_scores
+    )[-result_count:][::-1]
+
+    results = []
+
+    for index in top_indices:
+        results.append({
+            "product_id": int(gallery_ids[index]),
+            "clip_similarity": float(similarities[index]),
+            "color_match": int(color_match[index]),
+            "final_score": float(final_scores[index])
+        })
+
+    return results
+
+
+
+
+def search_similar_products_with_category_color(
+    query_id,
+    query_embedding,
+    gallery_embeddings,
+    gallery_ids,
+    metadata,
+    top_k=5,
+    color_bonus=0.05
+):
+    """
+    Search visually similar products using CLIP similarity
+    with category-aware color reranking.
+    """
+
+    if top_k < 1:
+        raise ValueError("top_k must be at least 1.")
+
+    if color_bonus < 0:
+        raise ValueError("color_bonus cannot be negative.")
+
+    metadata_by_id = metadata.set_index("id")
+
+    if query_id not in metadata_by_id.index:
+        raise ValueError(f"Product ID {query_id} not found.")
+
+    query_category = metadata_by_id.loc[query_id, "articleType"]
+    query_color = metadata_by_id.loc[query_id, "baseColour"]
+
+    # CLIP similarity scores
+    similarities = gallery_embeddings @ query_embedding
+
+    # Gallery metadata
+    gallery_categories = (
+        metadata_by_id.loc[gallery_ids, "articleType"].to_numpy()
+    )
+
+    gallery_colors = (
+        metadata_by_id.loc[gallery_ids, "baseColour"].to_numpy()
+    )
+
+    # Same category candidates
+    category_match = gallery_categories == query_category
+
+    # Exact color matching
+    if pd.isna(query_color):
+        color_match = np.zeros(
+            len(gallery_ids),
+            dtype=np.float32
+        )
+    else:
+        color_match = (
+            gallery_colors == query_color
+        ).astype(np.float32)
+
+    # Add color bonus only to same-category products
+    final_scores = similarities.copy()
+
+    final_scores[
+        category_match
+    ] += color_bonus * color_match[category_match]
+
+    # Exclude the query product if it exists in the gallery
+    query_positions = np.where(gallery_ids == query_id)[0]
+    final_scores[query_positions] = -np.inf
+
+    result_count = min(top_k, len(gallery_ids) - len(query_positions))
+
+    if result_count < 1:
+        return []
+
+    top_indices = np.argsort(final_scores)[-result_count:][::-1]
+
+    results = []
+
+    for index in top_indices:
+        results.append({
+            "product_id": int(gallery_ids[index]),
+            "similarity": float(similarities[index]),
+            "final_score": float(final_scores[index]),
+            "category_match": bool(category_match[index]),
+            "color_match": bool(color_match[index])
+        })
+
+    return results
+
+
