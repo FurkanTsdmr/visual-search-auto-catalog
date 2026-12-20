@@ -208,4 +208,37 @@ def search_similar_products_with_category_color(
 
     return results
 
+import torch
+import torch.nn.functional as F
 
+def create_image_embedding(
+    image,
+    image_processor,
+    clip_model,
+    device
+):
+    image_inputs = image_processor(
+        images=image,
+        return_tensors="pt"
+    )
+
+    pixel_values = image_inputs["pixel_values"].to(device)
+
+    with torch.inference_mode():
+        image_features = (
+            clip_model.vision_model(
+                pixel_values=pixel_values
+            ).pooler_output
+        )
+
+        image_embedding = clip_model.visual_projection(
+            image_features
+        )
+
+        image_embedding = F.normalize(
+            image_embedding,
+            p=2,
+            dim=1
+        )
+
+    return image_embedding.cpu().numpy().astype("float32")
