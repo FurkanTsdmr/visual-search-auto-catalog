@@ -46,7 +46,7 @@ from src.search.text_search import create_text_embedding
 
 MODEL_NAME = "openai/clip-vit-base-patch32"
 
-CATEGORY_NEIGHBOR_COUNT = 20
+CATEGORY_NEIGHBOR_COUNT = 5
 
 
 def get_device():
@@ -148,14 +148,53 @@ def load_product_metadata():
 
 
 # ==================================================
-# 8. OTOMATİK KATEGORİ TAHMİNİ
+# 8. METİN ARAMASI BENZERLİK PUANI DÖNÜŞÜMÜ
+# ==================================================
+
+def convert_text_similarity_score(similarity):
+    """
+    Converts raw CLIP similarity into a display score.
+
+    This is a UI score, not a probability.
+    """
+
+    similarity = float(similarity)
+
+    if similarity <= 0.30:
+
+        score = (similarity / 0.30) * 90
+
+    elif similarity <= 0.33:
+
+        score = 90 + (
+            (similarity - 0.30) / 0.03
+        ) * 5
+
+    elif similarity < 0.34:
+
+        score = 95 + (
+            (similarity - 0.33) / 0.01
+        ) * 5
+
+    else:
+
+        score = 100
+
+    return round(
+        max(0, min(score, 100)),
+        1
+    )
+
+
+# ==================================================
+# 9. OTOMATİK KATEGORİ TAHMİNİ
 # ==================================================
 
 def predict_category_from_neighbors(
     similarities,
     product_embeddings,
     aligned_metadata,
-    neighbor_count=20
+    neighbor_count=CATEGORY_NEIGHBOR_COUNT
 ):
     """
     Predicts a product category using the categories
@@ -218,7 +257,7 @@ def predict_category_from_neighbors(
 
 
 # ==================================================
-# 9. UYGULAMA BAŞLIĞI
+# 10. UYGULAMA BAŞLIĞI
 # ==================================================
 
 st.title("Visual Search & Auto-Catalog")
@@ -231,7 +270,7 @@ st.divider()
 
 
 # ==================================================
-# 10. ARAMA YÖNTEMİ SEÇİMİ
+# 11. ARAMA YÖNTEMİ SEÇİMİ
 # ==================================================
 
 search_mode = st.radio(
@@ -245,7 +284,7 @@ search_mode = st.radio(
 
 
 # ==================================================
-# 11. ARAMA GİRDİSİ
+# 12. ARAMA GİRDİSİ
 # ==================================================
 
 query_vector = None
@@ -379,7 +418,7 @@ elif search_mode == "Metinle ara":
 
 
 # ==================================================
-# 12. ORTAK ARAMA VE ÜRÜN KATALOĞU
+# 13. ORTAK ARAMA VE ÜRÜN KATALOĞU
 # ==================================================
 
 if query_ready:
@@ -440,7 +479,7 @@ if query_ready:
 
 
     # ==================================================
-    # 13. KATEGORİ VE RENK FİLTRELERİ
+    # 14. KATEGORİ VE RENK FİLTRELERİ
     # ==================================================
 
     st.subheader("Ürün Filtreleri")
@@ -477,7 +516,7 @@ if query_ready:
 
 
     # ==================================================
-    # 14. SONUÇ SAYISI
+    # 15. SONUÇ SAYISI
     # ==================================================
 
     top_k = st.selectbox(
@@ -488,7 +527,7 @@ if query_ready:
 
 
     # ==================================================
-    # 15. BENZERLİK HESAPLAMA
+    # 16. BENZERLİK HESAPLAMA
     # ==================================================
 
     st.subheader("Benzer Ürünler")
@@ -559,7 +598,7 @@ if query_ready:
 
 
     # ==================================================
-    # 16. GÖRSEL ARAMADAN OTOMATİK KATEGORİ TAHMİNİ
+    # 17. GÖRSEL ARAMADAN OTOMATİK KATEGORİ TAHMİNİ
     # ==================================================
 
     if search_mode == "Görselle ara":
@@ -630,7 +669,7 @@ if query_ready:
 
 
     # ==================================================
-    # 17. ARAMA SONUÇ BİLGİSİ
+    # 18. ARAMA SONUÇ BİLGİSİ
     # ==================================================
 
     st.write(
@@ -653,7 +692,7 @@ if query_ready:
 
 
     # ==================================================
-    # 18. ÜRÜN KARTLARI
+    # 19. ÜRÜN KARTLARI
     # ==================================================
 
     if result_count > 0:
@@ -754,20 +793,43 @@ if query_ready:
                             f"{product_info['baseColour']}"
                         )
 
-                        similarity_percentage = (
-                            float(score) * 100
-                        )
+                        # Text search uses the adjusted display score.
+                        # Image search keeps the original CLIP similarity.
+
+                        if search_mode == "Metinle ara":
+
+                            similarity_percentage = (
+                                convert_text_similarity_score(score)
+                            )
+
+                        else:
+
+                            similarity_percentage = (
+                                float(score) * 100
+                            )
 
                         st.progress(
-                            max(
-                                0.0,
-                                min(1.0, float(score))
+                            float(
+                                max(
+                                    0,
+                                    min(
+                                        similarity_percentage / 100,
+                                        1
+                                    )
+                                )
                             ),
                             text=(
                                 f"Benzerlik: "
                                 f"%{similarity_percentage:.1f}"
                             )
                         )
+
+                        if search_mode == "Metinle ara":
+
+                            st.caption(
+                                f"Ham CLIP benzerliği: "
+                                f"{float(score):.4f}"
+                            )
 
                     else:
 
