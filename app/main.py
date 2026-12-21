@@ -22,6 +22,142 @@ st.set_page_config(page_title="Visual Search & Auto-Catalog", page_icon="🔍", 
 
 
 # ==================================================
+# PROFESSIONAL UI STYLING
+# ==================================================
+
+st.markdown(
+    """
+    <style>
+    :root {
+        color-scheme: light;
+        --app-bg: #f5f7fb;
+        --surface: #ffffff;
+        --text-main: #172033;
+        --text-body: #334155;
+        --text-muted: #64748b;
+        --accent: #4f46e5;
+        --border: #e5eaf2;
+    }
+
+    /* Page and default typography */
+    .stApp,
+    [data-testid="stAppViewContainer"] {
+        background: var(--app-bg) !important;
+        color: var(--text-body) !important;
+    }
+
+    .block-container {
+        max-width: 1480px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+        color: var(--text-main) !important;
+        letter-spacing: -0.025em;
+        font-weight: 700 !important;
+    }
+
+    .stApp p,
+    .stApp label,
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stWidgetLabel"] p,
+    .stApp [data-testid="stCaptionContainer"] {
+        color: var(--text-body) !important;
+    }
+
+    .stApp [data-testid="stCaptionContainer"] {
+        color: var(--text-muted) !important;
+    }
+
+    /* Cards and product images */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 16px;
+        padding: 0.7rem;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.045);
+    }
+
+    [data-testid="stImage"] img {
+        border-radius: 11px;
+        object-fit: contain;
+    }
+
+    /* Buttons */
+    .stButton > button,
+    .stDownloadButton > button {
+        color: var(--text-main) !important;
+        background: #ffffff !important;
+        border: 1px solid #d7deea !important;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 160ms ease;
+    }
+
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {
+        color: var(--accent) !important;
+        border-color: var(--accent) !important;
+    }
+
+    /* File uploader: make dropzone and Browse files button readable */
+    [data-testid="stFileUploaderDropzone"] {
+        background: #ffffff !important;
+        border: 1px dashed #94a3b8 !important;
+        border-radius: 12px !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] p,
+    [data-testid="stFileUploaderDropzone"] span,
+    [data-testid="stFileUploaderDropzone"] small,
+    [data-testid="stFileUploaderDropzone"] div {
+        color: #334155 !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: 1px solid #4f46e5 !important;
+        border-radius: 8px !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] button * {
+        color: #ffffff !important;
+    }
+
+    /* Inputs and selectors */
+    .stTextInput input,
+    .stSelectbox [data-baseweb="select"],
+    .stTextArea textarea {
+        color: #172033 !important;
+        background: #ffffff !important;
+        border-radius: 10px !important;
+    }
+
+    [data-testid="stRadio"] label {
+        color: #334155 !important;
+        font-weight: 600;
+    }
+
+    [data-testid="stProgressBar"] > div > div {
+        background-color: var(--accent);
+    }
+
+    [data-testid="stSidebar"] {
+        background: #eef2f8 !important;
+    }
+
+    hr {
+        border-color: var(--border);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# ==================================================
 # 2. PROJE YOLU VE MODÜL IMPORTLARI
 # ==================================================
 
@@ -196,11 +332,24 @@ def predict_category_from_neighbors(
 # 10. UYGULAMA BAŞLIĞI
 # ==================================================
 
-st.title("Visual Search & Auto-Catalog")
-
-st.write("CLIP tabanlı yapay zeka destekli ürün arama sistemi.")
-
-st.divider()
+st.markdown(
+    """
+    <div style="padding: 1.5rem 1.7rem; border-radius: 18px;
+                background: linear-gradient(120deg, #eef2ff 0%, #ffffff 72%);
+                border: 1px solid #e0e7ff; margin-bottom: 1.2rem;">
+        <div style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em;
+                    color: #4f46e5; text-transform: uppercase;">AI-powered product discovery</div>
+        <div style="font-size: 2rem; line-height: 1.2; font-weight: 800;
+                    letter-spacing: -0.04em; color: #172033; margin-top: 0.35rem;">
+            Visual Search &amp; Auto-Catalog
+        </div>
+        <div style="font-size: 1rem; color: #64748b; margin-top: 0.55rem;">
+            Ürünleri görsellerle veya doğal dil açıklamalarıyla keşfedin.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # ==================================================
@@ -505,42 +654,43 @@ if query_ready:
                 product_info = metadata_by_id.loc[product_id]
 
                 with columns[rank]:
-                    if image_path.exists():
-                        product_image = Image.open(image_path)
+                    with st.container(border=True):
+                        if image_path.exists():
+                            product_image = Image.open(image_path)
 
-                        st.image(product_image, use_container_width=True)
+                            st.image(product_image, use_container_width=True)
 
-                        product_name = product_info["productDisplayName"]
+                            product_name = product_info["productDisplayName"]
 
-                        if pd.isna(product_name):
-                            product_name = "Ürün adı mevcut değil"
+                            if pd.isna(product_name):
+                                product_name = "Ürün adı mevcut değil"
 
-                        st.markdown(f"**{product_name}**")
+                            st.markdown(f"**{product_name}**")
 
-                        st.caption(f"Ürün ID: {product_id}")
+                            st.caption(f"Ürün ID: {product_id}")
 
-                        st.write(f"Kategori: {product_info['articleType']}")
+                            st.write(f"Kategori: {product_info['articleType']}")
 
-                        st.write(f"Alt kategori: {product_info['subCategory']}")
+                            st.write(f"Alt kategori: {product_info['subCategory']}")
 
-                        st.write(f"Renk: {product_info['baseColour']}")
+                            st.write(f"Renk: {product_info['baseColour']}")
 
-                        # Text search uses adjusted display score.
-                        # Image search keeps original CLIP similarity.
+                            # Text search uses adjusted display score.
+                            # Image search keeps original CLIP similarity.
 
-                        if search_mode == "Metinle ara":
-                            similarity_percentage = convert_text_similarity_score(score)
+                            if search_mode == "Metinle ara":
+                                similarity_percentage = convert_text_similarity_score(score)
+
+                            else:
+                                similarity_percentage = float(score) * 100
+
+                            st.progress(
+                                float(max(0, min(similarity_percentage / 100, 1))),
+                                text=(f"Benzerlik: %{similarity_percentage:.1f}"),
+                            )
+
+                            if search_mode == "Metinle ara":
+                                st.caption(f"Ham CLIP benzerliği: {float(score):.4f}")
 
                         else:
-                            similarity_percentage = float(score) * 100
-
-                        st.progress(
-                            float(max(0, min(similarity_percentage / 100, 1))),
-                            text=(f"Benzerlik: %{similarity_percentage:.1f}"),
-                        )
-
-                        if search_mode == "Metinle ara":
-                            st.caption(f"Ham CLIP benzerliği: {float(score):.4f}")
-
-                    else:
-                        st.warning(f"{product_id} ID'li ürün görseli bulunamadı.")
+                            st.warning(f"{product_id} ID'li ürün görseli bulunamadı.")
