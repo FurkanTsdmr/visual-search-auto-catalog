@@ -1,0 +1,201 @@
+query_id,actual_category,predicted_category,category_correct,category_precision_at_5,subcategory_precision_at_5,color_precision_at_5,hit_rate_at_5
+38750,Backpacks,Backpacks,True,1.0,1.0,0.0,1.0
+19319,Backpacks,Backpacks,True,1.0,1.0,0.0,1.0
+4584,Backpacks,Backpacks,True,1.0,1.0,0.8,1.0
+35188,Backpacks,Backpacks,True,1.0,1.0,0.8,1.0
+6546,Backpacks,Backpacks,True,1.0,1.0,0.4,1.0
+27802,Belts,Belts,True,1.0,1.0,1.0,1.0
+7646,Belts,Belts,True,1.0,1.0,0.8,1.0
+12453,Belts,Belts,True,1.0,1.0,0.6,1.0
+17071,Belts,Belts,True,1.0,1.0,0.2,1.0
+17075,Belts,Belts,True,1.0,1.0,0.2,1.0
+21637,Bra,Bra,True,1.0,1.0,0.8,1.0
+27456,Bra,Bra,True,1.0,1.0,1.0,1.0
+30466,Bra,Bra,True,1.0,1.0,0.8,1.0
+27505,Bra,Bra,True,1.0,1.0,1.0,1.0
+59069,Bra,Bra,True,1.0,1.0,1.0,1.0
+57414,Briefs,Briefs,True,1.0,1.0,0.0,1.0
+28895,Briefs,Briefs,True,1.0,1.0,0.8,1.0
+50536,Briefs,Briefs,True,1.0,1.0,0.4,1.0
+28785,Briefs,Briefs,True,1.0,1.0,0.4,1.0
+50544,Briefs,Briefs,True,1.0,1.0,0.6,1.0
+49787,Caps,Caps,True,1.0,1.0,0.0,1.0
+49241,Caps,Caps,True,1.0,1.0,0.0,1.0
+32430,Caps,Caps,True,1.0,1.0,0.4,1.0
+43073,Caps,Caps,True,1.0,1.0,0.4,1.0
+18902,Caps,Caps,True,1.0,1.0,0.6,1.0
+2504,Casual Shoes,Casual Shoes,True,1.0,1.0,0.6,1.0
+58818,Casual Shoes,Casual Shoes,True,0.6,0.8,1.0,1.0
+49062,Casual Shoes,Casual Shoes,True,0.8,1.0,0.0,1.0
+32949,Casual Shoes,Casual Shoes,True,1.0,1.0,0.4,1.0
+19940,Casual Shoes,Casual Shoes,True,0.6,1.0,0.6,1.0
+42893,Clutches,Wallets,False,0.4,0.4,0.4,1.0
+42850,Clutches,Clutches,True,0.8,0.8,0.2,1.0
+31930,Clutches,Clutches,True,1.0,1.0,0.2,1.0
+20850,Clutches,Clutches,True,0.8,0.8,0.0,1.0
+36977,Clutches,Clutches,True,1.0,1.0,0.6,1.0
+23597,Deodorant,Deodorant,True,1.0,1.0,0.4,1.0
+26731,Deodorant,Deodorant,True,0.8,1.0,0.4,1.0
+58983,Deodorant,Perfume and Body Mist,False,0.4,1.0,0.2,1.0
+59002,Deodorant,Deodorant,True,1.0,1.0,0.4,1.0
+26732,Deodorant,Deodorant,True,1.0,1.0,0.2,1.0
+41140,Dresses,Tunics,False,0.0,0.0,0.2,0.0
+43303,Dresses,Tops,False,0.4,0.4,0.8,1.0
+39724,Dresses,Kurtas,False,0.0,0.0,0.6,0.0
+43648,Dresses,Dresses,True,0.4,0.6,0.6,1.0
+59981,Dresses,Dresses,True,0.6,0.6,0.2,1.0
+42626,Earrings,Earrings,True,1.0,1.0,0.4,1.0
+35309,Earrings,Earrings,True,1.0,1.0,1.0,1.0
+59528,Earrings,Earrings,True,1.0,1.0,1.0,1.0
+43784,Earrings,Earrings,True,1.0,1.0,0.2,1.0
+52864,Earrings,Earrings,True,1.0,1.0,0.2,1.0
+47450,Flats,Sandals,False,0.2,0.2,0.6,1.0
+16994,Flats,Heels,False,0.2,1.0,0.6,1.0
+59675,Flats,Flats,True,0.6,1.0,0.0,1.0
+43883,Flats,Casual Shoes,False,0.0,0.8,0.8,0.0
+17688,Flats,Heels,False,0.2,1.0,0.2,1.0
+38676,Flip Flops,Flip Flops,True,1.0,1.0,0.2,1.0
+6310,Flip Flops,Flip Flops,True,1.0,1.0,0.6,1.0
+38670,Flip Flops,Sandals,False,0.4,0.4,0.8,1.0
+59017,Flip Flops,Flip Flops,True,0.6,0.6,0.8,1.0
+17968,Flip Flops,Flip Flops,True,1.0,1.0,0.2,1.0
+22136,Formal Shoes,Formal Shoes,True,0.8,1.0,1.0,1.0
+18873,Formal Shoes,Formal Shoes,True,0.6,1.0,0.4,1.0
+7240,Formal Shoes,Formal Shoes,True,0.8,1.0,1.0,1.0
+2379,Formal Shoes,Casual Shoes,False,0.4,1.0,0.8,1.0
+6502,Formal Shoes,Formal Shoes,True,1.0,1.0,1.0,1.0
+21533,Handbags,Backpacks,False,0.4,1.0,0.6,1.0
+53708,Handbags,Handbags,True,1.0,1.0,0.0,1.0
+39914,Handbags,Wallets,False,0.0,0.2,0.4,0.0
+25158,Handbags,Handbags,True,1.0,1.0,0.6,1.0
+58259,Handbags,Handbags,True,0.6,0.8,0.0,1.0
+43946,Heels,Heels,True,1.0,1.0,0.4,1.0
+56958,Heels,Heels,True,0.6,1.0,0.2,1.0
+17677,Heels,Heels,True,1.0,1.0,0.0,1.0
+15489,Heels,Heels,True,1.0,1.0,1.0,1.0
+22258,Heels,Heels,True,1.0,1.0,0.6,1.0
+17886,Innerwear Vests,Innerwear Vests,True,1.0,1.0,0.4,1.0
+13618,Innerwear Vests,Innerwear Vests,True,1.0,1.0,0.2,1.0
+17873,Innerwear Vests,Innerwear Vests,True,1.0,1.0,0.0,1.0
+47503,Innerwear Vests,Innerwear Vests,True,1.0,1.0,0.0,1.0
+45660,Innerwear Vests,Innerwear Vests,True,1.0,1.0,0.2,1.0
+18491,Jackets,Jackets,True,1.0,1.0,0.2,1.0
+8477,Jackets,Sweaters,False,0.2,1.0,0.2,1.0
+15962,Jackets,Jackets,True,0.6,0.8,0.2,1.0
+18201,Jackets,Jackets,True,0.8,1.0,0.2,1.0
+15966,Jackets,Jackets,True,1.0,1.0,0.0,1.0
+9191,Jeans,Jeans,True,1.0,1.0,1.0,1.0
+41359,Jeans,Jeans,True,1.0,1.0,1.0,1.0
+7192,Jeans,Jeans,True,0.6,1.0,0.0,1.0
+26996,Jeans,Jeans,True,0.8,1.0,0.4,1.0
+33307,Jeans,Jeans,True,0.6,1.0,0.2,1.0
+39456,Kurtas,Kurtas,True,0.8,1.0,0.8,1.0
+19064,Kurtas,Kurtas,True,1.0,1.0,0.0,1.0
+23316,Kurtas,Kurtas,True,0.8,1.0,0.0,1.0
+31315,Kurtas,Kurtas,True,0.8,1.0,0.0,1.0
+30849,Kurtas,Kurtas,True,1.0,1.0,0.4,1.0
+39473,Kurtis,Kurtas,False,0.2,1.0,0.0,1.0
+30942,Kurtis,Kurtas,False,0.0,1.0,0.4,0.0
+11623,Kurtis,Tops,False,0.0,1.0,0.0,0.0
+28743,Kurtis,Kurtas,False,0.0,1.0,0.6,0.0
+25693,Kurtis,Kurtas,False,0.2,1.0,0.0,1.0
+56521,Lipstick,Lipstick,True,1.0,1.0,0.2,1.0
+55989,Lipstick,Lipstick,True,1.0,1.0,0.0,1.0
+56030,Lipstick,Lipstick,True,1.0,1.0,1.0,1.0
+49118,Lipstick,Lipstick,True,1.0,1.0,0.2,1.0
+56034,Lipstick,Lipstick,True,1.0,1.0,0.8,1.0
+55368,Nail Polish,Nail Polish,True,1.0,1.0,0.4,1.0
+55928,Nail Polish,Nail Polish,True,1.0,1.0,0.4,1.0
+55919,Nail Polish,Nail Polish,True,1.0,1.0,0.0,1.0
+55901,Nail Polish,Nail Polish,True,1.0,1.0,0.6,1.0
+57656,Nail Polish,Nail Polish,True,1.0,1.0,0.2,1.0
+46943,Perfume and Body Mist,Perfume and Body Mist,True,1.0,0.8,0.0,1.0
+43091,Perfume and Body Mist,Perfume and Body Mist,True,0.8,1.0,0.2,1.0
+56378,Perfume and Body Mist,Perfume and Body Mist,True,1.0,1.0,0.0,1.0
+44125,Perfume and Body Mist,Perfume and Body Mist,True,1.0,1.0,0.6,1.0
+44048,Perfume and Body Mist,Perfume and Body Mist,True,0.8,1.0,0.2,1.0
+2634,Sandals,Sandals,True,0.4,0.4,0.0,1.0
+35649,Sandals,Sandals,True,1.0,1.0,0.8,1.0
+33662,Sandals,Sandals,True,0.6,0.4,1.0,1.0
+11938,Sandals,Sandals,True,0.8,0.8,0.4,1.0
+47111,Sandals,Flip Flops,False,0.4,0.4,0.8,1.0
+53039,Sarees,Sarees,True,1.0,1.0,0.6,1.0
+59655,Sarees,Sarees,True,1.0,1.0,0.0,1.0
+52896,Sarees,Sarees,True,1.0,1.0,0.8,1.0
+53025,Sarees,Sarees,True,1.0,1.0,0.4,1.0
+53036,Sarees,Sarees,True,1.0,1.0,0.2,1.0
+15972,Shirts,Shirts,True,1.0,1.0,0.2,1.0
+25004,Shirts,Shirts,True,1.0,1.0,0.4,1.0
+18917,Shirts,Shirts,True,1.0,1.0,0.2,1.0
+12943,Shirts,Shirts,True,1.0,1.0,0.4,1.0
+12029,Shirts,Shirts,True,1.0,1.0,0.0,1.0
+39745,Shorts,Shorts,True,1.0,1.0,1.0,1.0
+1569,Shorts,Shorts,True,0.6,1.0,0.4,1.0
+41000,Shorts,Shorts,True,1.0,1.0,1.0,1.0
+1981,Shorts,Shorts,True,1.0,1.0,0.0,1.0
+4990,Shorts,Shorts,True,0.8,0.8,0.0,1.0
+24297,Socks,Socks,True,1.0,1.0,0.2,1.0
+54340,Socks,Socks,True,1.0,1.0,0.0,1.0
+36379,Socks,Socks,True,1.0,1.0,0.6,1.0
+49268,Socks,Socks,True,1.0,1.0,0.2,1.0
+15551,Socks,Socks,True,1.0,1.0,0.4,1.0
+5370,Sports Shoes,Sports Shoes,True,1.0,1.0,0.4,1.0
+42094,Sports Shoes,Sports Shoes,True,1.0,1.0,0.2,1.0
+5364,Sports Shoes,Casual Shoes,False,0.2,1.0,0.0,1.0
+42126,Sports Shoes,Sports Shoes,True,1.0,1.0,0.6,1.0
+9136,Sports Shoes,Sports Shoes,True,1.0,1.0,0.4,1.0
+17597,Sunglasses,Sunglasses,True,1.0,1.0,0.0,1.0
+51736,Sunglasses,Sunglasses,True,1.0,1.0,0.8,1.0
+28368,Sunglasses,Sunglasses,True,1.0,1.0,0.0,1.0
+30564,Sunglasses,Sunglasses,True,1.0,1.0,0.0,1.0
+9408,Sunglasses,Sunglasses,True,1.0,1.0,0.2,1.0
+19528,Sweaters,Sweaters,True,0.4,1.0,0.6,1.0
+22348,Sweaters,Tshirts,False,0.0,1.0,0.8,0.0
+18624,Sweaters,Tshirts,False,0.0,1.0,0.0,0.0
+11174,Sweaters,Sweaters,True,1.0,1.0,0.6,1.0
+18313,Sweaters,Sweaters,True,1.0,1.0,0.4,1.0
+17906,Sweatshirts,Sweatshirts,True,0.8,1.0,0.2,1.0
+16203,Sweatshirts,Sweatshirts,True,0.8,1.0,0.0,1.0
+16278,Sweatshirts,Tshirts,False,0.4,1.0,0.4,1.0
+24606,Sweatshirts,Sweatshirts,True,0.6,1.0,0.4,1.0
+9992,Sweatshirts,Sweatshirts,True,0.8,1.0,0.2,1.0
+49736,Ties,Ties,True,1.0,1.0,0.0,1.0
+50317,Ties,Ties,True,1.0,1.0,0.8,1.0
+50292,Ties,Ties,True,1.0,1.0,0.4,1.0
+58883,Ties,Ties,True,1.0,1.0,0.4,1.0
+35085,Ties,Ties,True,1.0,1.0,0.0,1.0
+52117,Tops,Tops,True,1.0,1.0,0.4,1.0
+22485,Tops,Dresses,False,0.2,0.8,0.0,1.0
+59884,Tops,Tops,True,1.0,1.0,0.0,1.0
+4926,Tops,Tops,True,0.6,0.8,0.4,1.0
+10675,Tops,Tshirts,False,0.2,1.0,0.8,1.0
+29056,Track Pants,Track Pants,True,1.0,1.0,1.0,1.0
+7266,Track Pants,Trousers,False,0.0,1.0,0.4,0.0
+5027,Track Pants,Track Pants,True,1.0,1.0,0.8,1.0
+9967,Track Pants,Track Pants,True,1.0,1.0,0.8,1.0
+7889,Track Pants,Track Pants,True,1.0,1.0,1.0,1.0
+16064,Trousers,Trousers,True,0.8,1.0,0.4,1.0
+16055,Trousers,Trousers,True,1.0,1.0,0.0,1.0
+12214,Trousers,Trousers,True,1.0,1.0,0.4,1.0
+12288,Trousers,Trousers,True,1.0,1.0,0.0,1.0
+42251,Trousers,Trousers,True,1.0,1.0,0.2,1.0
+11451,Tshirts,Tshirts,True,0.8,1.0,0.6,1.0
+7961,Tshirts,Tshirts,True,0.8,1.0,0.2,1.0
+11388,Tshirts,Tshirts,True,1.0,1.0,0.6,1.0
+9688,Tshirts,Tshirts,True,1.0,1.0,1.0,1.0
+4327,Tshirts,Tshirts,True,1.0,1.0,0.2,1.0
+42222,Tunics,Kurtas,False,0.0,1.0,0.0,0.0
+7141,Tunics,Kurtas,False,0.2,1.0,0.0,1.0
+43665,Tunics,Kurtas,False,0.0,1.0,0.2,0.0
+56643,Tunics,Tops,False,0.2,1.0,0.6,1.0
+37945,Tunics,Shirts,False,0.0,1.0,0.2,0.0
+27782,Wallets,Wallets,True,1.0,1.0,1.0,1.0
+38358,Wallets,Wallets,True,1.0,1.0,1.0,1.0
+25085,Wallets,Wallets,True,1.0,1.0,1.0,1.0
+58474,Wallets,Wallets,True,1.0,1.0,0.0,1.0
+47406,Wallets,Wallets,True,1.0,1.0,0.2,1.0
+36787,Watches,Watches,True,1.0,1.0,0.4,1.0
+46451,Watches,Watches,True,1.0,1.0,0.2,1.0
+8104,Watches,Watches,True,1.0,1.0,0.0,1.0
+32342,Watches,Watches,True,1.0,1.0,0.4,1.0
+45152,Watches,Watches,True,1.0,1.0,0.8,1.0

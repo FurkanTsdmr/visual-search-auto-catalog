@@ -1,0 +1,8 @@
+Metric,Value
+Test Queries,200.0
+Category Accuracy,0.84
+Category Macro F1,0.8221762959262959
+Category Precision@5,0.807
+Subcategory Precision@5,0.9470000000000002
+Color Precision@5,0.40399999999999997
+Hit Rate@5,0.935
