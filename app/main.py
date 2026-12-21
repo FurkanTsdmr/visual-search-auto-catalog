@@ -661,7 +661,9 @@ if query_ready:
         with st.spinner(
             "Benzer ürünler üzerinden kategori belirleniyor..."
         ):
-
+        
+            category_start_time = time.perf_counter()
+        
             predicted_category, category_support, category_distribution = (
                 predict_category_from_neighbors(
                     similarities=similarities,
@@ -670,6 +672,15 @@ if query_ready:
                     neighbor_count=CATEGORY_NEIGHBOR_COUNT
                 )
             )
+        
+            category_prediction_time = (
+                time.perf_counter() - category_start_time
+            )
+        
+        st.caption(
+            f"Kategori tahmin süresi: "
+            f"{category_prediction_time * 1000:.2f} ms"
+        )
 
         if predicted_category is not None:
 

@@ -2,23 +2,33 @@
 
 ## Overview
 
-The search pipeline was optimized to reduce unnecessary sorting operations when retrieving the most similar products and predicting product categories.
+The search pipeline was optimized to avoid unnecessary full-array sorting during product ranking and automatic category prediction.
+
+The application uses CLIP embeddings with 512 dimensions and searches a catalog containing 40,159 products.
 
 ## 1. Similarity Calculation
 
-The application calculates cosine similarity between the query embedding and all catalog embeddings.
+Cosine similarity is calculated between the query embedding and all catalog embeddings.
 
-- Catalog size: 40,159 products
-- Embedding dimension: 512
-- Similarity calculation time in the recorded test: **3.42 ms**
+Recorded measurements:
+
+| Search mode | Similarity calculation |
+|---|---:|
+| Image search | 1.96 ms |
+| Text search | 3.87 ms |
 
 ## 2. Product Ranking Optimization
 
-The original implementation sorted the entire candidate score array using `np.argsort()`.
+The original implementation used `np.argsort()` to sort the entire candidate score array.
 
-It was replaced with `np.argpartition()` to select the top-K candidates without fully sorting the array. Only the selected candidates are then sorted.
+It was replaced with `np.argpartition()` to select the top-K candidates without fully sorting the array. Only the selected candidates are sorted afterward.
 
-Recorded ranking time: **0.46 ms**
+Recorded measurements:
+
+| Search mode | Product ranking |
+|---|---:|
+| Image search | 0.38 ms |
+| Text search | 0.18 ms |
 
 ## 3. Automatic Category Prediction Optimization
 
@@ -26,31 +36,53 @@ The category prediction function also uses `np.argpartition()` to select the fiv
 
 Their `articleType` labels are counted using Pandas `value_counts()`. The most frequent category becomes the predicted category.
 
-This avoids sorting the complete similarity array when only five neighbors are required.
+This avoids sorting the complete similarity array when only five neighbors are needed.
 
-## 4. Manual Application Test
+Recorded category prediction time:
 
-A visual search test produced the following results:
+- Image search: 1.55 ms
+
+## 4. Manual Application Tests
+
+### Image Search
 
 | Metric | Result |
 |---|---:|
-| Predicted category | Watches |
-| Category support | 5/5 |
-| Similarity calculation | 3.42 ms |
-| Product ranking | 0.46 ms |
 | Catalog size | 40,159 |
 | Embedding dimension | 512 |
+| Predicted category | Casual Shoes |
+| Category support | 4/5 |
+| Similarity calculation | 1.96 ms |
+| Product ranking | 0.38 ms |
+| Category prediction | 1.55 ms |
+| Measured subtotal | 3.89 ms |
 
-All five retrieved products belonged to the Watches category.
+The five nearest products contained four Casual Shoes and one Sports Shoes product.
+
+### Text Search
+
+Query: `blue shoes`
+
+| Metric | Result |
+|---|---:|
+| Catalog size | 40,159 |
+| Embedding dimension | 512 |
+| Similarity calculation | 3.87 ms |
+| Product ranking | 0.18 ms |
+| Measured subtotal | 4.05 ms |
+
+The five retrieved products were blue shoes.
 
 ## 5. Important Notes
 
 - `np.argpartition()` selects top-K elements without fully sorting the input array.
 - The selected product scores are sorted afterward to preserve descending result order.
-- Category support (5/5) represents agreement among retrieved neighbors, not a calibrated model probability.
-- The recorded timings are from one manual test and should not be interpreted as a general benchmark.
-- Retrieval ranking and category prediction use the same cosine similarity scores.
+- Category support (4/5) represents agreement among retrieved neighbors, not a calibrated model probability.
+- The measured subtotals include only the timed operations. They exclude model inference, image upload, data loading, and Streamlit rendering.
+- These are individual manual measurements, not repeated benchmark averages. Results may vary depending on system load and runtime conditions.
 
 ## Conclusion
 
-The search pipeline now avoids unnecessary full-array sorting in both product ranking and automatic category prediction. The application continues to retrieve visually similar products and infer categories from their nearest catalog neighbors.
+The application now uses partial sorting for both product ranking and nearest-neighbor category prediction.
+
+In the recorded tests, the measured search operations completed in a few milliseconds for a catalog of 40,159 products. Further performance conclusions should be based on repeated benchmark runs.
