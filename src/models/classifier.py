@@ -16,18 +16,22 @@ from torchvision import transforms
 def build_transforms(image_size: int = 224, train: bool = True) -> transforms.Compose:
     norm = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     if train:
-        return transforms.Compose([
+        return transforms.Compose(
+            [
+                transforms.Resize((image_size, image_size)),
+                transforms.RandomHorizontalFlip(),
+                transforms.ColorJitter(0.1, 0.1),
+                transforms.ToTensor(),
+                norm,
+            ]
+        )
+    return transforms.Compose(
+        [
             transforms.Resize((image_size, image_size)),
-            transforms.RandomHorizontalFlip(),
-            transforms.ColorJitter(0.1, 0.1),
             transforms.ToTensor(),
             norm,
-        ])
-    return transforms.Compose([
-        transforms.Resize((image_size, image_size)),
-        transforms.ToTensor(),
-        norm,
-    ])
+        ]
+    )
 
 
 class ProductDataset(Dataset):
@@ -70,10 +74,12 @@ def train(df: pd.DataFrame, cfg: dict, checkpoint_path: Path) -> dict[str, float
     classes = sorted(df[target].unique())
 
     def loader(split: str, is_train: bool) -> DataLoader:
-        ds = ProductDataset(df[df["split"] == split], target, classes,
-                            build_transforms(cfg["image_size"], is_train))
-        return DataLoader(ds, batch_size=cfg["batch_size"], shuffle=is_train,
-                          num_workers=cfg.get("num_workers", 2))
+        ds = ProductDataset(
+            df[df["split"] == split], target, classes, build_transforms(cfg["image_size"], is_train)
+        )
+        return DataLoader(
+            ds, batch_size=cfg["batch_size"], shuffle=is_train, num_workers=cfg.get("num_workers", 2)
+        )
 
     train_dl, val_dl, test_dl = loader("train", True), loader("val", False), loader("test", False)
 
@@ -94,9 +100,15 @@ def train(df: pd.DataFrame, cfg: dict, checkpoint_path: Path) -> dict[str, float
         if val["macro_f1"] > best_f1:
             best_f1 = val["macro_f1"]
             checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-            torch.save({"state_dict": model.state_dict(), "classes": classes,
-                        "backbone": cfg["backbone"], "image_size": cfg["image_size"]},
-                       checkpoint_path)
+            torch.save(
+                {
+                    "state_dict": model.state_dict(),
+                    "classes": classes,
+                    "backbone": cfg["backbone"],
+                    "image_size": cfg["image_size"],
+                },
+                checkpoint_path,
+            )
 
     ckpt = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(ckpt["state_dict"])

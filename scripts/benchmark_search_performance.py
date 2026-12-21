@@ -1,4 +1,3 @@
-
 import sys
 import time
 from pathlib import Path
@@ -6,16 +5,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-
 from PIL import Image
-
 from transformers import (
-    CLIPModel,
     CLIPImageProcessor,
+    CLIPModel,
+    CLIPTextModelWithProjection,
     CLIPTokenizer,
-    CLIPTextModelWithProjection
 )
-
 
 # ==================================================
 # 1. PROJECT SETTINGS
@@ -25,9 +21,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.search.image_search import create_image_embedding
-from src.search.text_search import create_text_embedding
-
+from src.search.image_search import create_image_embedding  # noqa: E402
+from src.search.text_search import create_text_embedding  # noqa: E402
 
 MODEL_NAME = "openai/clip-vit-base-patch32"
 

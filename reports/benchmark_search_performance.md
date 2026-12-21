@@ -87,3 +87,4 @@ Only the selected top-K ranking candidates are sorted afterward.
 The repeated benchmark confirms that the optimized retrieval operations are lightweight for the current catalog of 40,159 products.
 
 The measurements provide a reproducible baseline for future performance comparisons and optimizations.
+    

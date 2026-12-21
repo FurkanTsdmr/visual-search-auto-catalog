@@ -1,4 +1,5 @@
-
+cat > scripts/quality_performance_evaluation.py <<'PY'
+"""Evaluate retrieval quality and category prediction performance."""
 
 import time
 from pathlib import Path
@@ -423,7 +424,6 @@ def evaluate_queries(
                 }
             ])
 
-            last_similarities = similarities
             last_top_indices = top_indices
             last_prediction = predicted_category
 
@@ -691,3 +691,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+PY

@@ -19,19 +19,51 @@ LABEL_COLUMNS = [
 
 # 46 raw colours -> a handful of colour families (reduces label noise)
 COLOUR_FAMILIES = {
-    "Black": "Black", "Charcoal": "Black",
-    "White": "White", "Off White": "White", "Cream": "White",
-    "Grey": "Grey", "Grey Melange": "Grey", "Silver": "Grey", "Steel": "Grey", "Metallic": "Grey",
-    "Blue": "Blue", "Navy Blue": "Blue", "Teal": "Blue", "Turquoise Blue": "Blue",
-    "Red": "Red", "Maroon": "Red", "Burgundy": "Red", "Rust": "Red",
-    "Pink": "Pink", "Magenta": "Pink", "Rose": "Pink", "Peach": "Pink",
-    "Purple": "Purple", "Lavender": "Purple", "Mauve": "Purple",
-    "Green": "Green", "Olive": "Green", "Sea Green": "Green", "Lime Green": "Green",
+    "Black": "Black",
+    "Charcoal": "Black",
+    "White": "White",
+    "Off White": "White",
+    "Cream": "White",
+    "Grey": "Grey",
+    "Grey Melange": "Grey",
+    "Silver": "Grey",
+    "Steel": "Grey",
+    "Metallic": "Grey",
+    "Blue": "Blue",
+    "Navy Blue": "Blue",
+    "Teal": "Blue",
+    "Turquoise Blue": "Blue",
+    "Red": "Red",
+    "Maroon": "Red",
+    "Burgundy": "Red",
+    "Rust": "Red",
+    "Pink": "Pink",
+    "Magenta": "Pink",
+    "Rose": "Pink",
+    "Peach": "Pink",
+    "Purple": "Purple",
+    "Lavender": "Purple",
+    "Mauve": "Purple",
+    "Green": "Green",
+    "Olive": "Green",
+    "Sea Green": "Green",
+    "Lime Green": "Green",
     "Fluorescent Green": "Green",
-    "Yellow": "Yellow", "Mustard": "Yellow", "Gold": "Yellow",
-    "Orange": "Orange", "Coffee Brown": "Brown", "Brown": "Brown", "Tan": "Brown",
-    "Copper": "Brown", "Bronze": "Brown", "Khaki": "Beige", "Beige": "Beige",
-    "Skin": "Beige", "Nude": "Beige", "Taupe": "Beige", "Mushroom Brown": "Brown",
+    "Yellow": "Yellow",
+    "Mustard": "Yellow",
+    "Gold": "Yellow",
+    "Orange": "Orange",
+    "Coffee Brown": "Brown",
+    "Brown": "Brown",
+    "Tan": "Brown",
+    "Copper": "Brown",
+    "Bronze": "Brown",
+    "Khaki": "Beige",
+    "Beige": "Beige",
+    "Skin": "Beige",
+    "Nude": "Beige",
+    "Taupe": "Beige",
+    "Mushroom Brown": "Brown",
     "Multi": "Multi",
 }
 
@@ -77,13 +109,9 @@ def add_splits(
     seed: int = 42,
 ) -> pd.DataFrame:
     """Add a stratified `split` column with train / val / test."""
-    train_val, test = train_test_split(
-        df, test_size=test_size, stratify=df[target], random_state=seed
-    )
+    train_val, test = train_test_split(df, test_size=test_size, stratify=df[target], random_state=seed)
     rel_val = val_size / (1 - test_size)
-    train, val = train_test_split(
-        train_val, test_size=rel_val, stratify=train_val[target], random_state=seed
-    )
+    train, val = train_test_split(train_val, test_size=rel_val, stratify=train_val[target], random_state=seed)
     df = df.copy()
     df.loc[train.index, "split"] = "train"
     df.loc[val.index, "split"] = "val"

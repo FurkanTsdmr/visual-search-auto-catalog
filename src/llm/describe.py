@@ -30,7 +30,9 @@ def _parse(text: str) -> dict[str, str]:
         return {"title": "", "description": text.strip()}
 
 
-def generate_listing(tags: dict[str, str], language: str = "Turkish", max_tokens: int = 400) -> dict[str, str]:
+def generate_listing(
+    tags: dict[str, str], language: str = "Turkish", max_tokens: int = 400
+) -> dict[str, str]:
     """Call the configured LLM provider (LLM_PROVIDER=anthropic|openai)."""
     provider = os.getenv("LLM_PROVIDER", "anthropic").lower()
     model = os.getenv("LLM_MODEL") or DEFAULT_MODELS.get(provider, "")

@@ -52,7 +52,11 @@ def predict_tags(image: Image.Image, meta: pd.DataFrame | None) -> dict[str, str
     if clf is not None:
         article = clf.predict(image, k=1)[0][0]
     else:
-        types = sorted(meta["articleType"].unique()) if meta is not None else ["Tshirts", "Shirts", "Casual Shoes"]
+        types = (
+            sorted(meta["articleType"].unique())
+            if meta is not None
+            else ["Tshirts", "Shirts", "Casual Shoes"]
+        )
         article = encoder.zero_shot(image, types, "a product photo of {}")[0][0]
     colours = sorted(set(COLOUR_FAMILIES.values()))
     colour = encoder.zero_shot(image, colours, "a photo of a {} coloured product")[0][0]
