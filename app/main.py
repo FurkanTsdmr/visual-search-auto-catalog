@@ -1,4 +1,4 @@
-
+import time
 import sys
 from pathlib import Path
 
@@ -190,6 +190,7 @@ def convert_text_similarity_score(similarity):
 # 9. OTOMATİK KATEGORİ TAHMİNİ
 # ==================================================
 
+
 def predict_category_from_neighbors(
     similarities,
     product_embeddings,
@@ -209,11 +210,15 @@ def predict_category_from_neighbors(
     if actual_count == 0:
         return None, None, None
 
-    # Find the most similar catalog products.
+    # Find the most similar catalog products
+    # without sorting the entire similarity array.
 
-    nearest_indices = np.argsort(
-        similarities
-    )[-actual_count:][::-1]
+    partition_start = len(similarities) - actual_count
+
+    nearest_indices = np.argpartition(
+        similarities,
+        partition_start
+    )[partition_start:]
 
     # Retrieve their metadata.
 
@@ -254,7 +259,6 @@ def predict_category_from_neighbors(
         category_support,
         category_distribution
     )
-
 
 # ==================================================
 # 10. UYGULAMA BAŞLIĞI
@@ -526,19 +530,27 @@ if query_ready:
     )
 
 
+
+
     # ==================================================
-    # 16. BENZERLİK HESAPLAMA
+    # 16. BENZERLİK HESAPLAMA VE SIRALAMA
     # ==================================================
 
     st.subheader("Benzer Ürünler")
 
     with st.spinner("Benzer ürünler aranıyor..."):
 
-        # Calculate similarity against the full catalog.
+        # 1. Calculate similarity against the full catalog.
+
+        search_start_time = time.perf_counter()
 
         similarities = product_embeddings @ query_vector
 
-        # Apply user-selected filters to search results.
+        similarity_calculation_time = (
+            time.perf_counter() - search_start_time
+        )
+
+        # 2. Apply user-selected filters.
 
         filter_mask = np.ones(
             len(product_ids),
@@ -568,15 +580,43 @@ if query_ready:
             len(candidate_indices)
         )
 
+        # 3. Rank products by similarity.
+
+        ranking_time = 0.0
+
         if result_count > 0:
 
             candidate_scores = similarities[
                 candidate_indices
             ]
 
-            local_top_indices = np.argsort(
-                candidate_scores
-            )[-result_count:][::-1]
+            
+            ranking_start_time = time.perf_counter()
+            
+            # Find the indices of the top K candidates
+            # without sorting the entire array.
+            
+            partition_start = len(candidate_scores) - result_count
+            
+            candidate_top_indices = np.argpartition(
+                candidate_scores,
+                partition_start
+            )[partition_start:]
+            
+            # Sort only the selected top K candidates.
+            
+            top_order = np.argsort(
+                candidate_scores[candidate_top_indices]
+            )[::-1]
+            
+            local_top_indices = candidate_top_indices[
+                top_order
+            ]
+            
+            ranking_time = (
+                time.perf_counter() - ranking_start_time
+            )
+
 
             top_indices = candidate_indices[
                 local_top_indices
@@ -593,8 +633,19 @@ if query_ready:
         else:
 
             top_product_ids = np.array([])
-
             top_scores = np.array([])
+
+    # 4. Display performance measurements.
+
+    st.caption(
+        f"Benzerlik hesaplama süresi: "
+        f"{similarity_calculation_time * 1000:.2f} ms"
+    )
+
+    st.caption(
+        f"Ürün sıralama süresi: "
+        f"{ranking_time * 1000:.2f} ms"
+    )
 
 
     # ==================================================
@@ -605,9 +656,7 @@ if query_ready:
 
         st.divider()
 
-        st.subheader(
-            "🤖 Otomatik Ürün Kategorisi"
-        )
+        st.subheader("🤖 Otomatik Ürün Kategorisi")
 
         with st.spinner(
             "Benzer ürünler üzerinden kategori belirleniyor..."
@@ -652,9 +701,7 @@ if query_ready:
                 "Bu oran modelin olasılık veya güven skoru değildir."
             )
 
-            st.write(
-                "Benzer ürünlerin kategori dağılımı:"
-            )
+            st.write("Benzer ürünlerin kategori dağılımı:")
 
             st.dataframe(
                 category_distribution,
@@ -728,9 +775,7 @@ if query_ready:
                 start:start + columns_per_row
             ]
 
-            columns = st.columns(
-                columns_per_row
-            )
+            columns = st.columns(columns_per_row)
 
             for rank, (product_id, score) in enumerate(
                 zip(row_product_ids, row_scores)
@@ -751,9 +796,7 @@ if query_ready:
 
                     if image_path.exists():
 
-                        product_image = Image.open(
-                            image_path
-                        )
+                        product_image = Image.open(image_path)
 
                         st.image(
                             product_image,
@@ -765,36 +808,26 @@ if query_ready:
                         ]
 
                         if pd.isna(product_name):
+                            product_name = "Ürün adı mevcut değil"
 
-                            product_name = (
-                                "Ürün adı mevcut değil"
-                            )
+                        st.markdown(f"**{product_name}**")
 
-                        st.markdown(
-                            f"**{product_name}**"
-                        )
+                        st.caption(f"Ürün ID: {product_id}")
 
-                        st.caption(
-                            f"Ürün ID: {product_id}"
+                        st.write(
+                            f"Kategori: {product_info['articleType']}"
                         )
 
                         st.write(
-                            f"Kategori: "
-                            f"{product_info['articleType']}"
+                            f"Alt kategori: {product_info['subCategory']}"
                         )
 
                         st.write(
-                            f"Alt kategori: "
-                            f"{product_info['subCategory']}"
+                            f"Renk: {product_info['baseColour']}"
                         )
 
-                        st.write(
-                            f"Renk: "
-                            f"{product_info['baseColour']}"
-                        )
-
-                        # Text search uses the adjusted display score.
-                        # Image search keeps the original CLIP similarity.
+                        # Text search uses adjusted display score.
+                        # Image search keeps original CLIP similarity.
 
                         if search_mode == "Metinle ara":
 
@@ -804,9 +837,7 @@ if query_ready:
 
                         else:
 
-                            similarity_percentage = (
-                                float(score) * 100
-                            )
+                            similarity_percentage = float(score) * 100
 
                         st.progress(
                             float(
@@ -827,8 +858,7 @@ if query_ready:
                         if search_mode == "Metinle ara":
 
                             st.caption(
-                                f"Ham CLIP benzerliği: "
-                                f"{float(score):.4f}"
+                                f"Ham CLIP benzerliği: {float(score):.4f}"
                             )
 
                     else:
