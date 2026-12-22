@@ -4,13 +4,15 @@
 
 **An AI-powered visual product search system built with CLIP. Search a fashion catalogue using an image or a natural-language description, and automatically predict product categories from visual neighbours.**
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![CLIP](https://img.shields.io/badge/Model-OpenAI%20CLIP-412991)
 ![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 [🇹🇷 Türkçe README](README.tr.md)
+
+**Live Demo:** [Open the application](https://visual-search-auto-catalog-nmq5pvjwd5dn6vhofmvhhz.streamlit.app/)
 
 </div>
 
@@ -137,7 +139,8 @@ See the detailed reports in the [`reports/`](reports/) directory.
 ```text
 visual-search-auto-catalog/
 ├── app/
-│   └── main.py
+│   ├── main.py
+│   └── streamlit_app.py
 ├── configs/
 ├── data/
 │   ├── raw/
@@ -163,10 +166,11 @@ Large datasets, processed images, embeddings and model artifacts are excluded fr
 
 ### Requirements
 
-- Python 3.10 or newer
+- Python 3.13
 - PyTorch
 - Streamlit
 - Transformers
+- Hugging Face Hub
 - NumPy
 - Pandas
 - Pillow
@@ -181,11 +185,17 @@ cd visual-search-auto-catalog
 pip install -r requirements.txt
 ```
 
+For development and testing:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
 ### Prepare the Data
 
-Before launching the application, prepare the processed catalogue files and CLIP embeddings.
+The application first checks for a local processed catalogue. If the required files are not available, it can download the catalogue from the private Hugging Face dataset repository.
 
-The application expects these files:
+The local data directory is expected to contain:
 
 ```text
 data/processed/
@@ -195,9 +205,13 @@ data/processed/
 └── images_256/
 ```
 
-The image files inside `images_256/` must correspond to the product IDs in the metadata and embedding mapping.
+For cloud deployment, configure the following secret in Streamlit Community Cloud:
 
-See the data preparation instructions and project scripts for the required workflow.
+```toml
+HF_TOKEN = "your_huggingface_read_token"
+```
+
+The token must have permission to read the private Hugging Face dataset repository.
 
 ### Run the Application
 
@@ -206,6 +220,15 @@ streamlit run app/main.py
 ```
 
 The first model download may take some time because the application uses a pretrained CLIP checkpoint from Hugging Face.
+
+## Deployment
+
+The application is deployed using Streamlit Community Cloud.
+
+- **Source code:** GitHub
+- **Application hosting:** Streamlit Community Cloud
+- **Processed catalogue:** Private Hugging Face dataset repository
+- **Vision-language model:** `openai/clip-vit-base-patch32`
 
 ## Limitations
 
@@ -230,9 +253,11 @@ The first model download may take some time because the application uses a pretr
 Data Science | Machine Learning | Computer Vision
 
 - GitHub: [FurkanTsdmr](https://github.com/FurkanTsdmr)
+- Medium: [@furkantsdmr97](https://medium.com/@furkantsdmr97)
 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
 
-The dataset is subject to its original Kaggle terms and conditions.
+The dataset is subject to its original Kaggle terms and conditions. The processed dataset is kept in a private repository.
+

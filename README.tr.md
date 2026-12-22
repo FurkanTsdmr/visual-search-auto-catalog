@@ -1,16 +1,18 @@
- <div align="center">
+<div align="center">
 
 # 🛍️ Visual Search & Auto-Catalog
 
-**CLIP tabanlı yapay zekâ destekli ürün arama sistemi. Ürünleri fotoğraf veya doğal dilde yazılmış metinlerle arayın, benzer ürünleri keşfedin ve kategori tahmini yapın.**
+**CLIP kullanılarak geliştirilmiş yapay zekâ destekli görsel ürün arama sistemi. Moda kataloğunda görsel veya doğal dilde metin açıklamasıyla arama yapın, görsel olarak en yakın ürünlerden otomatik kategori tahmini elde edin.**
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![CLIP](https://img.shields.io/badge/Model-OpenAI%20CLIP-412991)
-![Streamlit](https://img.shields.io/badge/Streamlit-Uygulama-FF4B4B?logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/Lisans-MIT-yellow.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 [🇬🇧 English README](README.md)
+
+**Canlı Demo:** [Uygulamayı Aç](https://visual-search-auto-catalog-nmq5pvjwd5dn6vhofmvhhz.streamlit.app/)
 
 </div>
 
@@ -18,46 +20,46 @@
 
 ## Proje Hakkında
 
-Visual Search & Auto-Catalog, moda ürünleri için geliştirilmiş yapay zekâ destekli bir görsel arama ve ürün keşif uygulamasıdır.
+Visual Search & Auto-Catalog, yapay zekâ destekli bir moda ürünü keşif uygulamasıdır.
 
-Kullanıcılar ürünleri yalnızca anahtar kelimelerle aramak yerine bir ürün fotoğrafı yükleyerek veya doğal dilde bir metin yazarak arayabilir.
+Kullanıcılar yalnızca anahtar kelimelere bağlı kalmadan, bir ürün görseli yükleyerek veya doğal dilde metin sorgusu girerek ürün kataloğunda arama yapabilir.
 
-Sistem, **OpenAI CLIP (ViT-B/32)** modelini kullanarak görselleri ve metinleri ortak bir 512 boyutlu embedding uzayına dönüştürür. Ardından cosine similarity yöntemiyle katalogdaki en benzer ürünleri bulur.
+Sistem, **OpenAI CLIP (ViT-B/32)** modelini kullanarak görsel ve metinleri ortak bir 512 boyutlu embedding uzayına dönüştürür. Ardından kosinüs benzerliği kullanarak görsel veya anlamsal açıdan benzer ürünleri bulur.
 
-Görsel aramada ayrıca en yakın beş ürünün kategori etiketleri üzerinden çoğunluk oylaması yapılarak kategori tahmini gerçekleştirilir.
+Görsel sorgularında ayrıca en yakın beş katalog komşusunun çoğunluk oylamasıyla ürün kategorisi tahmin edilir.
 
 ## Özellikler
 
 | Özellik | Açıklama | Teknoloji |
 |---|---|---|
-| Görselle Arama | Ürün fotoğrafı yükleyerek benzer ürünleri bulma. | CLIP Image Encoder |
-| Metinle Arama | "Mavi günlük ayakkabı" gibi ifadelerle ürün arama. | CLIP Text Encoder |
-| Kategori Tahmini | En yakın beş ürünün kategorilerine göre tahmin yapma. | Nearest-neighbour majority voting |
-| Ürün Filtreleme | Kategori ve renk üzerinden sonuçları daraltma. | Pandas |
-| Benzerlik Gösterimi | Bulunan ürünlerin benzerlik skorlarını görüntüleme. | Cosine Similarity |
-| Web Arayüzü | Ürün kataloğunu etkileşimli biçimde inceleme. | Streamlit |
+| Görsel ile Arama | Ürün görseli yükleyerek katalogdaki benzer ürünleri bulma. | CLIP görsel kodlayıcısı |
+| Metin ile Arama | "Mavi günlük ayakkabı" gibi açıklamalarla ürün arama. | CLIP metin kodlayıcısı |
+| Kategori Tahmini | En yakın beş katalog komşusundan ürün kategorisini tahmin etme. | En yakın komşu çoğunluk oylaması |
+| Ürün Filtreleme | Sonuçları ürün kategorisi ve rengine göre daraltma. | Pandas |
+| Benzerlik Gösterimi | Bulunan ürünlerle birlikte benzerlik skorlarını görüntüleme. | Kosinüs benzerliği |
+| Etkileşimli Arayüz | Ürün kataloğunu web uygulaması üzerinden inceleme. | Streamlit |
 
-## Sistem Mimarisi
+## Sistem Nasıl Çalışır?
 
 ```mermaid
 flowchart TD
-    A[Ürün Fotoğrafı] --> B[CLIP Görsel Encoder]
-    T[Metin Sorgusu] --> C[CLIP Metin Encoder]
+    A[Ürün Görseli] --> B[CLIP Görsel Kodlayıcısı]
+    T[Metin Sorgusu] --> C[CLIP Metin Kodlayıcısı]
 
     B --> D[512 Boyutlu Sorgu Embedding]
     C --> D
 
-    D --> E[Cosine Similarity]
+    D --> E[Kosinüs Benzerliği]
     F[(Önceden Hesaplanmış Ürün Embeddingleri)] --> E
 
-    E --> G[En Benzer K Ürün]
+    E --> G[En İyi K Ürün Getirme]
     E --> H[En Yakın Beş Komşu]
 
     H --> I[Çoğunluk Oylaması]
-    I --> J[Tahmin Edilen Kategori]
+    I --> J[Tahmin Edilen Ürün Kategorisi]
 
     G --> K[Kategori ve Renk Filtreleri]
-    K --> L[Streamlit Arayüzü]
+    K --> L[Streamlit Sonuçları]
     J --> L
 ```
 
@@ -65,18 +67,18 @@ flowchart TD
 
 - **Embedding modeli:** `openai/clip-vit-base-patch32`
 - **Embedding boyutu:** 512
-- **Benzerlik yöntemi:** Normalize edilmiş embeddingler üzerinde cosine similarity
-- **Arama altyapısı:** NumPy matris işlemleri
-- **Kategori tahmini:** En yakın beş komşunun çoğunluk oylaması
+- **Benzerlik yöntemi:** Normalize edilmiş embeddingler ile kosinüs benzerliği
+- **Arama uygulaması:** NumPy matris işlemleri
+- **Kategori tahmini:** En yakın beş komşu arasında çoğunluk oylaması
 - **Arama optimizasyonu:** `numpy.argpartition` ile kısmi sıralama
 
-Ürün embeddingleri önceden hesaplandığı için her aramada katalogdaki tüm görsellerin yeniden işlenmesine gerek kalmaz.
+Katalog embeddingleri önceden hesaplandığı için uygulama her arama sırasında katalogdaki tüm görselleri yeniden kodlamak zorunda değildir.
 
 ## Veri Seti
 
-Projede [Fashion Product Images Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset) kullanılmıştır. Veri seti Myntra ürün kataloğundan elde edilmiştir.
+Projede Myntra ürün kataloğundan elde edilen [Fashion Product Images Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset) kullanılmıştır.
 
-| Veri seti özelliği | Değer |
+| Veri Seti Özelliği | Değer |
 |---|---:|
 | Ürün görseli | 40.159 |
 | Ürün kategorisi | 40 |
@@ -85,59 +87,60 @@ Projede [Fashion Product Images Dataset](https://www.kaggle.com/datasets/paramag
 | Doğrulama örneği | 6.024 |
 | Test örneği | 6.024 |
 
-Veri seti eğitim, doğrulama ve test kümelerine stratified splitting yöntemiyle ayrılmıştır.
+Veri seti, stratified splitting yöntemi kullanılarak eğitim, doğrulama ve test kümelerine ayrılmıştır.
 
-Ham görseller, işlenmiş görseller, embedding dosyaları ve büyük veri çıktıları Git deposuna eklenmemiştir.
+Ham görseller, işlenmiş görseller, embedding dosyaları ve diğer büyük veri dosyaları GitHub deposuna eklenmemiştir.
 
-## Model ve Sistem Değerlendirmesi
+## Değerlendirme Sonuçları
 
 ### 1. Kategori Tahmini
 
-En yakın komşu tabanlı kategori tahmini, eğitim kataloğu referans alınarak doğrulama veri seti üzerinde değerlendirilmiştir.
+En yakın komşu tabanlı kategori tahmini, eğitim kataloğu referans veri kümesi ve doğrulama kümesi sorgu veri kümesi olarak kullanılarak değerlendirilmiştir.
 
-| Komşu sayısı | Accuracy | Macro F1 | Weighted F1 |
+| Komşu Sayısı | Accuracy | Macro F1 | Weighted F1 |
 |---:|---:|---:|---:|
 | 5 | **%90,32** | **%85,58** | **%89,92** |
 | 10 | %90,16 | %84,85 | %89,54 |
 | 20 | %89,99 | %83,52 | %89,13 |
 | 50 | %88,83 | %80,98 | %87,70 |
 
-Üç metriğin tamamında en iyi genel sonuç beş komşu kullanıldığında elde edilmiştir.
+Beş komşu, üç metrikte de en iyi genel sonucu vermiştir.
 
-### 2. Ürün Arama Kalitesi
+### 2. Ürün Arama Performansı
 
-28.111 ürünlük eğitim galerisi ve 200 dengeli test sorgusu kullanılarak ayrıca bir ürün getirme değerlendirmesi yapılmıştır.
+200 test sorgusu ve 28.111 üründen oluşan eğitim galerisiyle gerçekleştirilen ayrı bir dengeli değerlendirmede aşağıdaki sonuçlar elde edilmiştir:
 
 | Metrik | Sonuç |
 |---|---:|
-| Category Precision@5 | %80,70 |
-| Subcategory Precision@5 | %94,70 |
-| Color Precision@5 | %40,40 |
+| Kategori Precision@5 | %80,70 |
+| Alt kategori Precision@5 | %94,70 |
+| Renk Precision@5 | %40,40 |
 | Hit Rate@5 | %93,50 |
 
-Bu metrikler, getirilen ürünlerin sorgu ürünüyle ne kadar ilişkili olduğunu ölçer. Kategori sınıflandırma doğruluğuyla aynı şey değildir.
+Bu metrikler, getirilen ürünlerin sorguyla ne kadar ilişkili olduğunu ölçer; kategori sınıflandırma doğruluğunu ifade etmez.
 
-### 3. Arama Performansı
+### 3. Arama Hızı
 
-Önceden hesaplanmış embeddingler kullanılarak arama hattının çalışma süresi tekrar ölçülmüştür.
+Önceden hesaplanmış embeddingler kullanılarak arama süreci tekrarlı benchmark testleriyle değerlendirilmiştir.
 
-| İşlem | Medyan süre |
+| İşlem | Medyan Gecikme |
 |---|---:|
 | Benzerlik hesaplama | 0,6862 ms |
 | Ürün sıralama | 0,1760 ms |
 | Kategori tahmini | 0,2876 ms |
-| **Toplam arama hattı** | **1,4051 ms** |
+| **Toplam arama süreci** | **1,4051 ms** |
 
-Toplam süre doğrudan ölçülmüştür. Bu değerler CLIP model çıkarımını, görsel yükleme ve ön işlemeyi, Streamlit arayüzünün oluşturulmasını ve ağ gecikmesini kapsamaz. Dolayısıyla uygulamanın kullanıcı tarafından hissedilen toplam yanıt süresi değildir.
+Toplam arama süresi doğrudan ölçülmüştür. Bu değerler CLIP model çıkarımını, görsel yükleme ve ön işlemeyi, Streamlit arayüzünün oluşturulmasını ve ağ gecikmesini kapsamaz. Dolayısıyla tüm uygulamanın kullanıcı tarafından algılanan yanıt süresi değil, yalnızca arama aşamasının performansıdır.
 
-Detaylı değerlendirme raporları [`reports/`](reports/) klasöründedir.
+Ayrıntılı raporlar [`reports/`](reports/) klasöründe bulunmaktadır.
 
-## Proje Klasör Yapısı
+## Proje Dosya Yapısı
 
 ```text
 visual-search-auto-catalog/
 ├── app/
-│   └── main.py
+│   ├── main.py
+│   └── streamlit_app.py
 ├── configs/
 ├── data/
 │   ├── raw/
@@ -157,16 +160,17 @@ visual-search-auto-catalog/
 └── README.tr.md
 ```
 
-Büyük veri dosyaları, işlenmiş görseller, embeddingler ve model dosyaları Git dışında tutulmaktadır.
+Büyük veri setleri, işlenmiş görseller, embeddingler ve model dosyaları Git dışında tutulmaktadır.
 
 ## Kurulum ve Çalıştırma
 
 ### Gereksinimler
 
-- Python 3.10 veya üzeri
+- Python 3.13
 - PyTorch
 - Streamlit
 - Transformers
+- Hugging Face Hub
 - NumPy
 - Pandas
 - Pillow
@@ -181,11 +185,17 @@ cd visual-search-auto-catalog
 pip install -r requirements.txt
 ```
 
+Geliştirme ve test bağımlılıkları için:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
 ### Veri Hazırlığı
 
-Uygulamayı çalıştırmadan önce işlenmiş katalog dosyalarının ve CLIP embeddinglerinin hazırlanmış olması gerekir.
+Uygulama öncelikle yerel işlenmiş katalog dosyalarını kontrol eder. Gerekli dosyalar bulunamazsa özel Hugging Face veri deposundan katalog verilerini indirebilir.
 
-Uygulama aşağıdaki dosya yapısını bekler:
+Yerel veri dizininin aşağıdaki dosyaları içermesi beklenir:
 
 ```text
 data/processed/
@@ -195,33 +205,46 @@ data/processed/
 └── images_256/
 ```
 
-`images_256/` içindeki görsellerin ürün kimlikleri, metadata ve embedding eşleştirmeleriyle uyumlu olması gerekir.
+Streamlit Community Cloud üzerinde çalıştırmak için aşağıdaki secret tanımlanmalıdır:
 
-Veri hazırlama adımları ve gerekli proje betikleri için ilgili dokümantasyonu inceleyebilirsiniz.
+```toml
+HF_TOKEN = "your_huggingface_read_token"
+```
 
-### Uygulamayı Başlatma
+Bu token, özel Hugging Face veri seti deposunu okuma yetkisine sahip olmalıdır.
+
+### Uygulamayı Çalıştırma
 
 ```bash
 streamlit run app/main.py
 ```
 
-İlk çalıştırmada Hugging Face üzerinden önceden eğitilmiş CLIP modelinin indirilmesi zaman alabilir.
+Uygulama Hugging Face üzerindeki önceden eğitilmiş CLIP modelini kullandığından ilk model indirme işlemi biraz zaman alabilir.
+
+## Deployment
+
+Uygulama Streamlit Community Cloud üzerinde yayınlanmaktadır.
+
+- **Kaynak kod:** GitHub
+- **Uygulama barındırma:** Streamlit Community Cloud
+- **İşlenmiş katalog:** Özel Hugging Face veri deposu
+- **Görsel-dil modeli:** `openai/clip-vit-base-patch32`
 
 ## Sınırlılıklar
 
-- Kategori tahmini, en yakın katalog komşularının benzerliğine ve etiket kalitesine bağlıdır.
-- Nadir görülen ve görsel olarak birbirine benzeyen kategorilerde tahmin hataları oluşabilir.
-- Renk getirme performansı kategori ve alt kategori performansının gerisindedir.
-- Metin aramasında gösterilen benzerlik skoru, ham CLIP benzerliğinin arayüz için dönüştürülmüş hâlidir. Kalibre edilmiş olasılık veya model güven skoru değildir.
-- Performans ölçümleri arama aşamasını kapsar; model çıkarımı ve uçtan uca uygulama gecikmesini kapsamaz.
+- Kategori tahmini, en yakın katalog komşularının benzerliğine ve kalitesine bağlıdır.
+- Nadir görülen ve görsel olarak birbirine benzeyen ürün kategorilerini ayırt etmek zor olabilir.
+- Renk arama performansı, kategori ve alt kategori arama performansından daha düşüktür.
+- Metin aramasında gösterilen benzerlik skoru, ham CLIP benzerlik skorunun arayüzde dönüştürülmüş hâlidir. Kalibre edilmiş bir olasılık veya model güven skoru değildir.
+- Performans benchmarkları yalnızca arama aşamasını kapsar; uygulamanın uçtan uca yanıt süresini temsil etmez.
 
 ## Gelecek Geliştirmeler
 
-- Renk tabanlı arama ve sıralama performansını iyileştirmek.
+- Renk arama ve renk duyarlı sıralama performansını geliştirmek.
 - Kategori tahminini daha büyük ve çeşitli sorgu kümelerinde değerlendirmek.
-- Az örnekli kategorilerin performansını geliştirmek.
-- Uçtan uca uygulama gecikmesini ölçmek.
-- Ürün kataloğu deneyimini ve metadata kapsamını genişletmek.
+- Az örnekli kategorilerdeki performansı artırmak.
+- Uçtan uca uygulama yanıt süresini ölçmek.
+- Ürün metadata bilgilerini ve katalog deneyimini geliştirmek.
 
 ## Geliştirici
 
@@ -230,9 +253,11 @@ streamlit run app/main.py
 Data Science | Machine Learning | Computer Vision
 
 - GitHub: [FurkanTsdmr](https://github.com/FurkanTsdmr)
+- Medium: [@furkantsdmr97](https://medium.com/@furkantsdmr97)
 
 ## Lisans
 
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+Bu proje [MIT Lisansı](LICENSE) kapsamında lisanslanmıştır.
 
-Veri seti, orijinal Kaggle kullanım koşullarına tabidir.
+Veri seti, orijinal Kaggle kullanım koşullarına tabidir. İşlenmiş veri seti özel bir depoda tutulmaktadır.
+
