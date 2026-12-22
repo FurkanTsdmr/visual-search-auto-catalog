@@ -39,7 +39,7 @@ TEXT_QUERIES = [
     "black leather handbag",
     "white cotton t-shirt",
     "silver wrist watch",
-    "red women's dress"
+    "red women's dress",
 ]
 
 
@@ -47,45 +47,24 @@ TEXT_QUERIES = [
 # 2. DEVICE
 # ==================================================
 
-def get_device():
 
-    return (
-        "mps" if torch.backends.mps.is_available()
-        else "cpu"
-    )
+def get_device():
+    return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
 # ==================================================
 # 3. LOAD PRODUCT DATABASE
 # ==================================================
 
+
 def load_product_database():
+    embeddings_path = PROJECT_ROOT / "data" / "processed" / "image_embeddings.npy"
 
-    embeddings_path = (
-        PROJECT_ROOT
-        / "data"
-        / "processed"
-        / "image_embeddings.npy"
-    )
+    ids_path = PROJECT_ROOT / "data" / "processed" / "image_embedding_ids.npy"
 
-    ids_path = (
-        PROJECT_ROOT
-        / "data"
-        / "processed"
-        / "image_embedding_ids.npy"
-    )
+    metadata_path = PROJECT_ROOT / "data" / "processed" / "metadata.csv"
 
-    metadata_path = (
-        PROJECT_ROOT
-        / "data"
-        / "processed"
-        / "metadata.csv"
-    )
-
-    product_embeddings = np.load(
-        embeddings_path,
-        mmap_mode="r"
-    )
+    product_embeddings = np.load(embeddings_path, mmap_mode="r")
 
     product_ids = np.load(ids_path)
 
@@ -95,78 +74,47 @@ def load_product_database():
 
     metadata_by_id = metadata.set_index("id")
 
-    aligned_metadata = metadata_by_id.reindex(
-        product_ids
-    )
+    aligned_metadata = metadata_by_id.reindex(product_ids)
 
     if aligned_metadata["articleType"].isna().any():
-        raise ValueError(
-            "Some product embeddings have no matching metadata."
-        )
+        raise ValueError("Some product embeddings have no matching metadata.")
 
-    return (
-        product_embeddings,
-        product_ids,
-        metadata,
-        aligned_metadata
-    )
+    return (product_embeddings, product_ids, metadata, aligned_metadata)
 
 
 # ==================================================
 # 4. CREATE IMAGE QUERY EMBEDDINGS
 # ==================================================
 
-def create_image_queries(metadata, device):
 
+def create_image_queries(metadata, device):
     print("\nLoading CLIP image model...")
 
-    image_processor = CLIPImageProcessor.from_pretrained(
-        MODEL_NAME
-    )
+    image_processor = CLIPImageProcessor.from_pretrained(MODEL_NAME)
 
-    clip_model = CLIPModel.from_pretrained(
-        MODEL_NAME
-    ).to(device)
+    clip_model = CLIPModel.from_pretrained(MODEL_NAME).to(device)
 
     clip_model.eval()
 
-    test_metadata = metadata[
-        metadata["split"] == "test"
-    ]
+    test_metadata = metadata[metadata["split"] == "test"]
 
-    selected_products = test_metadata.sample(
-        n=NUMBER_OF_QUERIES,
-        random_state=RANDOM_STATE
-    )
+    selected_products = test_metadata.sample(n=NUMBER_OF_QUERIES, random_state=RANDOM_STATE)
 
     query_vectors = []
 
     for _, product in selected_products.iterrows():
-
         product_id = int(product["id"])
 
-        image_path = (
-            PROJECT_ROOT
-            / "data"
-            / "processed"
-            / "images_256"
-            / f"{product_id}.jpg"
-        )
+        image_path = PROJECT_ROOT / "data" / "processed" / "images_256" / f"{product_id}.jpg"
 
         with Image.open(image_path) as image_file:
-
             image = image_file.convert("RGB")
 
         embedding = create_image_embedding(
-            image=image,
-            image_processor=image_processor,
-            clip_model=clip_model,
-            device=device
+            image=image, image_processor=image_processor, clip_model=clip_model, device=device
         )
 
-        query_vectors.append(
-            np.asarray(embedding).reshape(-1)
-        )
+        query_vectors.append(np.asarray(embedding).reshape(-1))
 
     del clip_model
     del image_processor
@@ -174,9 +122,7 @@ def create_image_queries(metadata, device):
     if device == "mps":
         torch.mps.empty_cache()
 
-    print(
-        f"Image queries created: {len(query_vectors)}"
-    )
+    print(f"Image queries created: {len(query_vectors)}")
 
     return query_vectors
 
@@ -185,34 +131,24 @@ def create_image_queries(metadata, device):
 # 5. CREATE TEXT QUERY EMBEDDINGS
 # ==================================================
 
-def create_text_queries(device):
 
+def create_text_queries(device):
     print("\nLoading CLIP text model...")
 
-    tokenizer = CLIPTokenizer.from_pretrained(
-        MODEL_NAME
-    )
+    tokenizer = CLIPTokenizer.from_pretrained(MODEL_NAME)
 
-    text_model = CLIPTextModelWithProjection.from_pretrained(
-        MODEL_NAME
-    ).to(device)
+    text_model = CLIPTextModelWithProjection.from_pretrained(MODEL_NAME).to(device)
 
     text_model.eval()
 
     query_vectors = []
 
     for query in TEXT_QUERIES:
-
         embedding = create_text_embedding(
-            text_query=query,
-            tokenizer=tokenizer,
-            text_model=text_model,
-            device=device
+            text_query=query, tokenizer=tokenizer, text_model=text_model, device=device
         )
 
-        query_vectors.append(
-            np.asarray(embedding).reshape(-1)
-        )
+        query_vectors.append(np.asarray(embedding).reshape(-1))
 
     del text_model
     del tokenizer
@@ -220,9 +156,7 @@ def create_text_queries(device):
     if device == "mps":
         torch.mps.empty_cache()
 
-    print(
-        f"Text queries created: {len(query_vectors)}"
-    )
+    print(f"Text queries created: {len(query_vectors)}")
 
     return query_vectors
 
@@ -231,11 +165,8 @@ def create_text_queries(device):
 # 6. BENCHMARK SIMILARITY CALCULATION
 # ==================================================
 
-def calculate_similarities(
-    product_embeddings,
-    query_vector
-):
 
+def calculate_similarities(product_embeddings, query_vector):
     return product_embeddings @ query_vector
 
 
@@ -243,29 +174,17 @@ def calculate_similarities(
 # 7. BENCHMARK PRODUCT RANKING
 # ==================================================
 
+
 def rank_products(similarities):
+    result_count = min(NEIGHBOR_COUNT, len(similarities))
 
-    result_count = min(
-        NEIGHBOR_COUNT,
-        len(similarities)
-    )
+    partition_start = len(similarities) - result_count
 
-    partition_start = (
-        len(similarities) - result_count
-    )
+    candidate_top_indices = np.argpartition(similarities, partition_start)[partition_start:]
 
-    candidate_top_indices = np.argpartition(
-        similarities,
-        partition_start
-    )[partition_start:]
+    top_order = np.argsort(similarities[candidate_top_indices])[::-1]
 
-    top_order = np.argsort(
-        similarities[candidate_top_indices]
-    )[::-1]
-
-    local_top_indices = candidate_top_indices[
-        top_order
-    ]
+    local_top_indices = candidate_top_indices[top_order]
 
     return local_top_indices
 
@@ -274,35 +193,17 @@ def rank_products(similarities):
 # 8. BENCHMARK CATEGORY PREDICTION
 # ==================================================
 
-def predict_category(
-    similarities,
-    aligned_metadata,
-    product_count
-):
 
-    actual_count = min(
-        NEIGHBOR_COUNT,
-        product_count
-    )
+def predict_category(similarities, aligned_metadata, product_count):
+    actual_count = min(NEIGHBOR_COUNT, product_count)
 
-    partition_start = (
-        len(similarities) - actual_count
-    )
+    partition_start = len(similarities) - actual_count
 
-    nearest_indices = np.argpartition(
-        similarities,
-        partition_start
-    )[partition_start:]
+    nearest_indices = np.argpartition(similarities, partition_start)[partition_start:]
 
-    nearest_products = aligned_metadata.iloc[
-        nearest_indices
-    ]
+    nearest_products = aligned_metadata.iloc[nearest_indices]
 
-    category_counts = (
-        nearest_products["articleType"]
-        .dropna()
-        .value_counts()
-    )
+    category_counts = nearest_products["articleType"].dropna().value_counts()
 
     if category_counts.empty:
         return None
@@ -314,89 +215,47 @@ def predict_category(
 # 9. RUN BENCHMARK
 # ==================================================
 
-def benchmark_queries(
-    mode,
-    query_vectors,
-    product_embeddings,
-    aligned_metadata
-):
 
-    results = {
-        "similarity": [],
-        "ranking": [],
-        "category": []
-    }
+def benchmark_queries(mode, query_vectors, product_embeddings, aligned_metadata):
+    results = {"similarity": [], "ranking": [], "category": []}
 
     print(f"\nRunning {mode} benchmark...")
 
-    for query_number, query_vector in enumerate(
-        query_vectors,
-        start=1
-    ):
-
-        print(
-            f"Query {query_number}/{len(query_vectors)}"
-        )
+    for query_number, query_vector in enumerate(query_vectors, start=1):
+        print(f"Query {query_number}/{len(query_vectors)}")
 
         # Warm-up run.
-        warmup_similarities = calculate_similarities(
-            product_embeddings,
-            query_vector
-        )
+        warmup_similarities = calculate_similarities(product_embeddings, query_vector)
 
         rank_products(warmup_similarities)
 
-        predict_category(
-            warmup_similarities,
-            aligned_metadata,
-            len(product_embeddings)
-        )
+        predict_category(warmup_similarities, aligned_metadata, len(product_embeddings))
 
         # Measured repetitions.
         for _ in range(REPETITIONS_PER_QUERY):
-
             start = time.perf_counter()
 
-            similarities = calculate_similarities(
-                product_embeddings,
-                query_vector
-            )
+            similarities = calculate_similarities(product_embeddings, query_vector)
 
-            similarity_time = (
-                time.perf_counter() - start
-            ) * 1000
+            similarity_time = (time.perf_counter() - start) * 1000
 
             start = time.perf_counter()
 
             rank_products(similarities)
 
-            ranking_time = (
-                time.perf_counter() - start
-            ) * 1000
+            ranking_time = (time.perf_counter() - start) * 1000
 
             start = time.perf_counter()
 
-            predict_category(
-                similarities,
-                aligned_metadata,
-                len(product_embeddings)
-            )
+            predict_category(similarities, aligned_metadata, len(product_embeddings))
 
-            category_time = (
-                time.perf_counter() - start
-            ) * 1000
+            category_time = (time.perf_counter() - start) * 1000
 
-            results["similarity"].append(
-                similarity_time
-            )
+            results["similarity"].append(similarity_time)
 
-            results["ranking"].append(
-                ranking_time
-            )
+            results["ranking"].append(ranking_time)
 
-            results["category"].append(
-                category_time
-            )
+            results["category"].append(category_time)
 
     return results
 
@@ -405,46 +264,25 @@ def benchmark_queries(
 # 10. SUMMARIZE RESULTS
 # ==================================================
 
-def summarize_results(mode, results):
 
+def summarize_results(mode, results):
     summary = []
 
     for operation, measurements in results.items():
+        values = np.asarray(measurements, dtype=float)
 
-        values = np.asarray(
-            measurements,
-            dtype=float
+        summary.append(
+            {
+                "Search Mode": mode,
+                "Operation": operation,
+                "Runs": len(values),
+                "Mean (ms)": round(np.mean(values), 4),
+                "Median (ms)": round(np.median(values), 4),
+                "P95 (ms)": round(np.percentile(values, 95), 4),
+                "Min (ms)": round(np.min(values), 4),
+                "Max (ms)": round(np.max(values), 4),
+            }
         )
-
-        summary.append({
-
-            "Search Mode": mode,
-
-            "Operation": operation,
-
-            "Runs": len(values),
-
-            "Mean (ms)": round(
-                np.mean(values), 4
-            ),
-
-            "Median (ms)": round(
-                np.median(values), 4
-            ),
-
-            "P95 (ms)": round(
-                np.percentile(values, 95), 4
-            ),
-
-            "Min (ms)": round(
-                np.min(values), 4
-            ),
-
-            "Max (ms)": round(
-                np.max(values), 4
-            )
-
-        })
 
     return summary
 
@@ -453,8 +291,8 @@ def summarize_results(mode, results):
 # 11. MAIN
 # ==================================================
 
-def main():
 
+def main():
     print("=" * 55)
     print("VISUAL SEARCH PERFORMANCE BENCHMARK")
     print("=" * 55)
@@ -463,34 +301,18 @@ def main():
 
     print(f"\nDevice: {device}")
 
-    (
-        product_embeddings,
-        product_ids,
-        metadata,
-        aligned_metadata
-    ) = load_product_database()
+    (product_embeddings, product_ids, metadata, aligned_metadata) = load_product_database()
 
-    print(
-        f"Catalog size: {len(product_embeddings)}"
-    )
+    print(f"Catalog size: {len(product_embeddings)}")
 
-    print(
-        f"Embedding shape: {product_embeddings.shape}"
-    )
+    print(f"Embedding shape: {product_embeddings.shape}")
 
     if product_embeddings.shape[1] != 512:
-        raise ValueError(
-            "Unexpected embedding dimension."
-        )
+        raise ValueError("Unexpected embedding dimension.")
 
-    image_queries = create_image_queries(
-        metadata,
-        device
-    )
+    image_queries = create_image_queries(metadata, device)
 
-    text_queries = create_text_queries(
-        device
-    )
+    text_queries = create_text_queries(device)
 
     all_summaries = []
 
@@ -498,68 +320,40 @@ def main():
         mode="Image",
         query_vectors=image_queries,
         product_embeddings=product_embeddings,
-        aligned_metadata=aligned_metadata
+        aligned_metadata=aligned_metadata,
     )
 
-    all_summaries.extend(
-        summarize_results(
-            "Image",
-            image_results
-        )
-    )
+    all_summaries.extend(summarize_results("Image", image_results))
 
     text_results = benchmark_queries(
         mode="Text",
         query_vectors=text_queries,
         product_embeddings=product_embeddings,
-        aligned_metadata=aligned_metadata
+        aligned_metadata=aligned_metadata,
     )
 
-    all_summaries.extend(
-        summarize_results(
-            "Text",
-            text_results
-        )
-    )
+    all_summaries.extend(summarize_results("Text", text_results))
 
-    summary_df = pd.DataFrame(
-        all_summaries
-    )
+    summary_df = pd.DataFrame(all_summaries)
 
     print("\n" + "=" * 55)
     print("BENCHMARK RESULTS")
     print("=" * 55)
 
-    print(
-        summary_df.to_string(index=False)
-    )
+    print(summary_df.to_string(index=False))
 
-    reports_directory = (
-        PROJECT_ROOT / "reports"
-    )
+    reports_directory = PROJECT_ROOT / "reports"
 
-    reports_directory.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    reports_directory.mkdir(parents=True, exist_ok=True)
 
-    output_path = (
-        reports_directory
-        / "benchmark_search_performance.csv"
-    )
+    output_path = reports_directory / "benchmark_search_performance.csv"
 
-    summary_df.to_csv(
-        output_path,
-        index=False
-    )
+    summary_df.to_csv(output_path, index=False)
 
     print("\nBenchmark completed.")
 
-    print(
-        f"Results saved to: {output_path}"
-    )
+    print(f"Results saved to: {output_path}")
 
 
 if __name__ == "__main__":
-
     main()

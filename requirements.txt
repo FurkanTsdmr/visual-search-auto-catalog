@@ -1,34 +1,12 @@
-# Core
-numpy>=1.26
-pandas>=2.1
-scikit-learn>=1.4
-pillow>=10.0
-pyyaml>=6.0
-python-dotenv>=1.0
-tqdm>=4.66
+# Application
+streamlit==1.51.0
 
-# Data
-kagglehub>=0.3
+# Data processing
+numpy==2.3.5
+pandas==2.3.3
+Pillow==12.0.0
 
-# Vision
-torch>=2.2
-torchvision>=0.17
-timm>=1.0
-open_clip_torch>=2.24
-
-# Search
-faiss-cpu>=1.8
-
-# LLM (install the one you use)
-anthropic>=0.40
-openai>=1.40
-
-# App
-streamlit>=1.38
-
-# Dev
-pytest>=8.0
-ruff>=0.6
-jupyter>=1.0
-matplotlib>=3.8
-seaborn>=0.13
+# Deep Learning
+torch==2.15.0
+transformers==5.27.1
+huggingface_hub==2.8.0

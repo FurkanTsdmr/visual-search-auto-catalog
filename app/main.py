@@ -1,4 +1,6 @@
+import os
 import sys
+import tarfile
 import time
 from pathlib import Path
 
@@ -6,6 +8,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import torch
+from huggingface_hub import hf_hub_download
 from PIL import Image
 from transformers import (
     CLIPImageProcessor,
@@ -168,6 +171,112 @@ from src.search.image_search import create_image_embedding  # noqa: E402
 from src.search.text_search import create_text_embedding  # noqa: E402
 
 # ==================================================
+# CATALOG DATA CONFIGURATION
+# ==================================================
+
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
+
+HF_REPO_ID = "FurkanTsdmr/visual-search-auto-catalog-data"
+HF_REPO_TYPE = "dataset"
+
+
+def get_huggingface_token():
+    """Read Hugging Face token from Streamlit secrets or environment."""
+
+    token = os.getenv("HF_TOKEN")
+
+    if token:
+        return token
+
+    try:
+        return st.secrets["HF_TOKEN"]
+    except Exception:
+        return None
+
+
+def ensure_catalog_data():
+    """Download catalog files and extract product images when needed."""
+
+    embeddings_path = DATA_DIR / "image_embeddings.npy"
+    ids_path = DATA_DIR / "image_embedding_ids.npy"
+    metadata_path = DATA_DIR / "metadata.csv"
+    images_dir = DATA_DIR / "images_256"
+
+    # Local development: use existing files.
+    if (
+        embeddings_path.exists()
+        and ids_path.exists()
+        and metadata_path.exists()
+        and images_dir.exists()
+        and any(images_dir.glob("*.jpg"))
+    ):
+        return
+
+    token = get_huggingface_token()
+
+    if not token:
+        st.error("HF_TOKEN is missing. Add your Hugging Face token to Streamlit Secrets.")
+        st.stop()
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    required_files = [
+        "image_embeddings.npy",
+        "image_embedding_ids.npy",
+        "metadata.csv",
+    ]
+
+    try:
+        with st.spinner("Ürün kataloğu indiriliyor..."):
+            for filename in required_files:
+                destination = DATA_DIR / filename
+
+                if not destination.exists():
+                    hf_hub_download(
+                        repo_id=HF_REPO_ID,
+                        filename=filename,
+                        repo_type=HF_REPO_TYPE,
+                        token=token,
+                        local_dir=str(DATA_DIR),
+                    )
+
+            if not images_dir.exists() or not any(images_dir.glob("*.jpg")):
+                archive_path = hf_hub_download(
+                    repo_id=HF_REPO_ID,
+                    filename="images_256.tar.gz",
+                    repo_type=HF_REPO_TYPE,
+                    token=token,
+                    local_dir=str(DATA_DIR),
+                )
+
+                with tarfile.open(archive_path, "r:gz") as archive:
+                    archive.extractall(
+                        path=DATA_DIR,
+                        filter="data",
+                    )
+
+                Path(archive_path).unlink(missing_ok=True)
+
+        # Verify downloaded data.
+        if not all(
+            path.exists()
+            for path in [
+                embeddings_path,
+                ids_path,
+                metadata_path,
+            ]
+        ):
+            raise FileNotFoundError("Catalog files are incomplete.")
+
+        if not images_dir.exists() or not any(images_dir.glob("*.jpg")):
+            raise FileNotFoundError("Product images are missing.")
+
+    except Exception as error:
+        st.error(f"Catalog download failed: {error}")
+        st.stop()
+
+
+# ==================================================
 # 3. MODEL VE CİHAZ AYARLARI
 # ==================================================
 
@@ -223,11 +332,15 @@ def load_text_model():
 
 @st.cache_resource
 def load_product_database():
-    embeddings_path = PROJECT_ROOT / "data" / "processed" / "image_embeddings.npy"
+    ensure_catalog_data()
 
-    ids_path = PROJECT_ROOT / "data" / "processed" / "image_embedding_ids.npy"
+    embeddings_path = DATA_DIR / "image_embeddings.npy"
+    ids_path = DATA_DIR / "image_embedding_ids.npy"
 
-    product_embeddings = np.load(embeddings_path, mmap_mode="r")
+    product_embeddings = np.load(
+        embeddings_path,
+        mmap_mode="r",
+    )
 
     product_ids = np.load(ids_path)
 
@@ -241,10 +354,11 @@ def load_product_database():
 
 @st.cache_data
 def load_product_metadata():
-    metadata_path = PROJECT_ROOT / "data" / "processed" / "metadata.csv"
+    ensure_catalog_data()
+
+    metadata_path = DATA_DIR / "metadata.csv"
 
     metadata = pd.read_csv(metadata_path)
-
     metadata["id"] = metadata["id"].astype(np.int64)
 
     return metadata
@@ -605,7 +719,7 @@ if query_ready:
 
             st.write("Benzer ürünlerin kategori dağılımı:")
 
-            st.dataframe(category_distribution, use_container_width=True)
+            st.dataframe(category_distribution, width="stretch")
 
         else:
             st.warning("Benzer ürünlerden kategori tahmini oluşturulamadı.")
@@ -649,7 +763,7 @@ if query_ready:
             for rank, (product_id, score) in enumerate(zip(row_product_ids, row_scores)):
                 product_id = int(product_id)
 
-                image_path = PROJECT_ROOT / "data" / "processed" / "images_256" / f"{product_id}.jpg"
+                image_path = DATA_DIR / "images_256" / f"{product_id}.jpg"
 
                 product_info = metadata_by_id.loc[product_id]
 
@@ -658,7 +772,7 @@ if query_ready:
                         if image_path.exists():
                             product_image = Image.open(image_path)
 
-                            st.image(product_image, use_container_width=True)
+                            st.image(product_image, width="stretch")
 
                             product_name = product_info["productDisplayName"]
 
